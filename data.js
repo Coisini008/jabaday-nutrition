@@ -631,7 +631,6 @@ window.JabadayData = (() => {
       activeRole: 'caregiver',
       activeCaregiverTab: 'home',
       activeMenuTrack: 'regular', // 'regular' | 'veg'
-      caregiverName: '陳小美',
       dietitianName: '王雅婷 營養師',
       geminiApiKey: '',
       syncCode: 'JABA-888',
@@ -664,7 +663,6 @@ window.JabadayData = (() => {
       activeRole: 'caregiver',
       activeCaregiverTab: 'home',
       activeMenuTrack: 'regular',
-      caregiverName: '陳小美',
       dietitianName: '王雅婷 營養師',
       geminiApiKey: '',
       syncCode: 'JABA-888',

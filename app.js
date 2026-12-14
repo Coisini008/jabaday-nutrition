@@ -70,7 +70,6 @@ window.JabadayApp = (() => {
     els.navItems = document.querySelectorAll('.bottom-nav .nav-item');
 
     els.todayDateDisplay = document.getElementById('todayDateDisplay');
-    els.caregiverNameDisplay = document.getElementById('caregiverNameDisplay');
     els.attendanceFileInput = document.getElementById('attendanceFileInput');
     els.btnImportExcel = document.getElementById('btnImportExcel');
     els.btnLoadSampleList = document.getElementById('btnLoadSampleList');
@@ -285,7 +284,6 @@ window.JabadayApp = (() => {
 
   function renderDashboard() {
     els.todayDateDisplay.textContent = Utils.formatTodayDisplay();
-    els.caregiverNameDisplay.textContent = state.caregiverName;
 
     const stats = getDashboardStats();
     els.statPresent.textContent = stats.presentCount;
@@ -905,7 +903,7 @@ window.JabadayApp = (() => {
           return `
             <div class="portion-log-card ${isRev ? 'reviewed' : ''}">
               <div style="font-size:0.95rem; font-weight:700; color:var(--text-main);">
-                📋 <strong>現場份量異動：</strong>${log.seniorName} 已由照服員（${log.caregiverName}）調整為
+                📋 <strong>現場份量異動：</strong>${log.seniorName} 已調整為
                 <strong style="color:${log.toPortion === '半份' ? 'var(--status-red)' : 'var(--green-deep)'};">【${log.toPortion}】</strong>
                 <span style="color:var(--text-muted); font-size:0.88rem;">（原：${log.fromPortion}｜原因：${log.reason}｜${log.changedAt}）</span>
               </div>
@@ -1473,7 +1471,6 @@ window.JabadayApp = (() => {
           seniorId: senior.id,
           seniorName: senior.name,
           changedAt: timeStr,
-          caregiverName: state.caregiverName || '陳小美',
           fromPortion: oldPortion,
           toPortion: newPortion,
           reason,
@@ -1670,7 +1667,7 @@ window.JabadayApp = (() => {
       const senior = state.seniors.find((s) => s.id === log.seniorId);
       if (senior) {
         senior.dietitianReview = senior.dietitianReview || { reviewStatus: 'pending', aiDraft: '' };
-        const noteLine = `【營養師份量覆核】已確認照服員將份量由${log.fromPortion}調整為${log.toPortion}（原因：${log.reason}），已納入本月營養評估。`;
+        const noteLine = `【營養師份量覆核】已確認現場將份量由${log.fromPortion}調整為${log.toPortion}（原因：${log.reason}），已納入本月營養評估。`;
         if (!senior.dietitianReview.aiDraft.includes(noteLine)) {
           senior.dietitianReview.aiDraft = `${senior.dietitianReview.aiDraft}\n${noteLine}`.trim();
         }
