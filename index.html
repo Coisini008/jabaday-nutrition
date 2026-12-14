@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>聰明吃 Jabaday｜日照中心智慧營養守護系統</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 頂部：角色切換導覽列（三端共用同一份 State / LocalStorage） -->
+  <header class="role-switcher-bar" role="banner">
+    <div class="role-switcher-inner">
+      <div class="brand-logo">
+        <div class="brand-icon" aria-hidden="true">🍱</div>
+        <div>
+          <span class="brand-title">聰明吃 Jabaday</span>
+          <span class="brand-sub">日照中心智慧營養守護系統</span>
+        </div>
+      </div>
+
+      <nav class="role-pills" aria-label="系統角色切換">
+        <button type="button" class="role-pill active" data-role="caregiver">
+          👩‍⚕️ 照服員端
+        </button>
+        <button type="button" class="role-pill" data-role="dietitian">
+          🥗 營養師端
+        </button>
+        <button type="button" class="role-pill" data-role="family">
+          📒 家屬聯絡簿預覽端
+        </button>
+        <button type="button" id="btnResetDemo" class="btn-reset-demo" title="重設為初始示範資料">
+          ↺ 重設範例
+        </button>
+      </nav>
+
+      <!-- 跨裝置即時同步代碼列 -->
+      <div class="sync-code-bar" aria-label="跨裝置即時同步設定">
+        <span class="sync-label">🔗 裝置同步代碼：</span>
+        <input
+          type="text"
+          id="syncCodeInput"
+          class="sync-code-input"
+          value="JABA-888"
+          maxlength="20"
+          aria-label="裝置同步代碼"
+        />
+        <button type="button" id="btnApplySyncCode" class="btn-sync-apply">套用</button>
+        <span id="syncStatusBadge" class="sync-status-badge">🔄 連線中...</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast 訊息區 -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- 主內容區 -->
+  <main class="app-container">
+    <!-- ==================== 視角 1：照服員端 ==================== -->
+    <section id="viewCaregiver">
+      <!-- 分頁 1：今日紀錄（首頁） -->
+      <div id="tabHome">
+        <section class="dashboard-header" aria-label="今日狀態儀表板">
+          <div class="header-top-row">
+            <div class="header-info">
+              <h1>今日午餐供餐與進食紀錄</h1>
+              <div class="header-meta">
+                <span id="todayDateDisplay">載入日期中...</span>
+                <span class="caregiver-badge">
+                  <span>👤 操作照服員：</span>
+                  <strong id="caregiverNameDisplay">陳小美</strong>
+                </span>
+              </div>
+            </div>
+            <div class="header-actions">
+              <div class="cart-scanner-entry">
+                <button type="button" id="btnOpenCartScanner" class="btn btn-primary">
+                  📸 回收車自動掃描（免選名冊直接拍）
+                </button>
+                <span class="cart-bind-badge">🔗 回收車終端已綁定（免登入單向傳輸）</span>
+              </div>
+              <input
+                type="file"
+                id="attendanceFileInput"
+                accept=".csv,.xlsx,.xls"
+                class="hidden"
+              />
+              <button type="button" id="btnImportExcel" class="btn btn-outline">
+                📥 匯入 Excel 出席名單
+              </button>
+              <button type="button" id="btnLoadSampleList" class="btn btn-secondary">
+                ⚡ 一鍵載入今日範例名單
+              </button>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-label">今日出席人數</span>
+              <span class="stat-value" id="statPresent">0</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">已紀錄人數</span>
+              <span class="stat-value" id="statRecorded">0</span>
+            </div>
+            <div class="stat-card stat-pending">
+              <span class="stat-label">待紀錄人數</span>
+              <span class="stat-value" id="statPending">0</span>
+            </div>
+            <div class="stat-card stat-alert">
+              <span class="stat-label">需關注（紅框）</span>
+              <span class="stat-value" id="statRedAlert">0</span>
+            </div>
+          </div>
+
+          <div class="progress-box">
+            <div class="progress-header">
+              <span>今日紀錄完成度</span>
+              <span id="progressText">0%（0 / 0 位）</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+              <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="filter-toolbar" aria-label="長輩清單篩選">
+          <div class="filter-tabs" id="filterTabs">
+            <button type="button" class="filter-tab active" data-filter="all">
+              全部 (<span id="countAll">0</span>)
+            </button>
+            <button type="button" class="filter-tab" data-filter="unrecorded">
+              待紀錄 (<span id="countUnrecorded">0</span>)
+            </button>
+            <button type="button" class="filter-tab" data-filter="recorded">
+              已紀錄 (<span id="countRecorded">0</span>)
+            </button>
+            <button type="button" class="filter-tab tab-red" data-filter="red">
+              需關注紅框 (<span id="countRed">0</span>)
+            </button>
+          </div>
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input
+              type="search"
+              id="seniorSearchInput"
+              class="search-input"
+              placeholder="搜尋長輩姓名..."
+              aria-label="搜尋長輩姓名"
+            />
+          </div>
+        </section>
+
+        <section id="seniorsList" class="seniors-grid" aria-label="長輩用餐清單"></section>
+      </div>
+
+      <!-- 分頁 2：長期趨勢分析 -->
+      <div id="tabTrends" class="hidden">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2>📈 長期進食趨勢分析</h2>
+            <div class="filter-tabs">
+              <button type="button" class="filter-tab active" data-range="7">近 7 日</button>
+              <button type="button" class="filter-tab" data-range="30">近 30 日</button>
+            </div>
+          </div>
+
+          <div class="senior-selector-pills" id="trendSeniorPills"></div>
+          <div id="trendSeniorSummary" class="ai-summary-banner"></div>
+          <div class="chart-container" id="trendChartContainer"></div>
+
+          <div class="chart-legend">
+            <span><span class="legend-dot" style="background:#2E7D32"></span>80% 以上：進食正常（綠框）</span>
+            <span><span class="legend-dot" style="background:#D97706"></span>60%–79%：輕微波動（黃框）</span>
+            <span><span class="legend-dot" style="background:#C62828"></span>低於 60%：需關注（紅框）</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 分頁 3：今日菜單檢視 -->
+      <div id="tabMenu" class="hidden">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2>🍽️ 今日標準菜單與餐盤配置</h2>
+            <span class="caregiver-badge" id="menuDateBadge">午餐基準</span>
+          </div>
+          <p id="menuSummaryDesc" style="margin:0 0 14px; color: var(--text-muted); font-weight: 600;"></p>
+          <div class="menu-plate-grid" id="dailyMenuGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 視角 2：營養師端 ==================== -->
+    <section id="viewDietitian" class="hidden">
+      <!-- 分區 1：紅燈異常優先關注區（置頂顯示） -->
+      <div class="panel-card section-banner-red">
+        <div class="panel-header">
+          <h2>🚨 紅燈異常優先關注區</h2>
+          <span class="caregiver-badge">👤 把關營養師：<strong id="dietitianNameDisplay">王雅婷 營養師</strong></span>
+        </div>
+        <!-- 現場供餐份量異動覆核提示 -->
+        <div id="dietitianPortionLogs" class="portion-logs-list"></div>
+        <div id="dietitianRedAlerts" class="dietitian-alert-grid"></div>
+      </div>
+
+      <!-- 可展開：全院個案供餐基準列表（供餐份量與質地調整） -->
+      <div class="panel-card">
+        <details class="all-seniors-baseline-details">
+          <summary class="all-seniors-baseline-summary">
+            <span>📋 全院個案供餐基準列表（快速調整供餐份量與質地醫囑）</span>
+            <span class="tag tag-texture">點擊展開／收合</span>
+          </summary>
+          <div id="dietitianAllSeniorsBaseline" class="dietitian-baseline-grid"></div>
+        </details>
+      </div>
+
+      <!-- 分區 2：報告審核與微調核發（Human-in-the-loop） -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2>📝 月度報告審核與微調核發（Human-in-the-loop）</h2>
+          <span class="tag tag-texture">確認核發後即時同步至家屬聯絡簿</span>
+        </div>
+        <div id="dietitianReviewList"></div>
+      </div>
+
+      <!-- 分區 3：機構餐具格式與本週標準菜單設定 -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2>🍱 機構餐具格式與本週標準菜單設定</h2>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <input type="file" id="menuFileInput" accept=".csv,.xlsx,.xls" class="hidden" />
+            <input type="file" id="vegMenuFileInput" accept=".csv,.xlsx,.xls" class="hidden" />
+            <button type="button" id="btnImportMenu" class="btn btn-outline btn-sm">
+              📥 匯入葷食菜單 (.xlsx/.csv)
+            </button>
+            <button type="button" id="btnImportVegMenu" class="btn btn-outline btn-sm" style="border-color:#2E7D32; color:#1B5E20;">
+              🥬 匯入素食專用菜單 (.xlsx/.csv)
+            </button>
+            <button type="button" id="btnOpenCateringMenuAi" class="btn btn-secondary btn-sm">
+              📷 上傳團膳菜單圖檔（AI 解析菜名）
+            </button>
+          </div>
+        </div>
+
+        <h3 style="margin:0 0 10px; color:var(--green-deep); font-size:1.05rem;">1. 選擇機構餐具格式（切換後全系統同步）</h3>
+        <div id="plateFormatOptions" class="plate-format-options"></div>
+
+        <!-- 自訂餐具 AI 建檔面板 -->
+        <div id="customPlateBuilderPanel" class="custom-plate-panel hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <strong style="color:var(--green-deep); font-size:1.05rem;">➕ 自訂餐具 AI 建檔面板</strong>
+            <button type="button" id="btnCloseCustomPanel" class="btn btn-outline btn-sm">收合面板</button>
+          </div>
+
+          <label style="font-size:0.9rem; font-weight:700; color:var(--green-deep);">
+            (a) 機構餐具名稱
+            <input
+              type="text"
+              id="customPlateNameInput"
+              class="api-key-input"
+              value="本機構專屬六格餐盤"
+              placeholder="例如：本機構專屬六格餐盤"
+              style="margin-top:4px;"
+            />
+          </label>
+
+          <div class="upload-zone" style="background:#FFFFFF;">
+            <p class="upload-guide-text" style="font-size:0.95rem;">(b) 上傳自家空盤或標準餐盤照片（支援 JPG / PNG）</p>
+            <input type="file" id="customPlatePhotoInput" accept="image/png,image/jpeg,image/*" class="hidden" />
+            <div class="upload-btn-row">
+              <button type="button" id="btnTriggerCustomPhoto" class="btn btn-outline btn-sm">
+                📷 選擇餐盤照片
+              </button>
+              <button type="button" id="btnLoadDemoSixGrid" class="btn btn-secondary btn-sm">
+                🖼️ 載入示範六格餐盤照
+              </button>
+            </div>
+            <div id="customPhotoPreviewWrap" class="photo-preview-wrap hidden">
+              <div id="customPhotoScanOverlay" class="scan-overlay hidden">
+                <div class="scan-line"></div>
+                <span class="scan-badge">🤖 AI 正在辨識餐盤格數與配置...</span>
+              </div>
+              <img id="customPhotoPreviewImg" src="" alt="自訂餐盤預覽圖" />
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:center;">
+            <button type="button" id="btnParseCustomPlate" class="btn btn-primary" style="width:100%; max-width:380px;">
+              ✨ AI 解析餐盤格數與配置
+            </button>
+          </div>
+
+          <div id="customSlotsResultWrap" class="hidden">
+            <div style="font-weight:800; color:var(--green-deep); margin-bottom:8px;">
+              解析結果（可微調各格名稱）：
+            </div>
+            <div id="customSlotsGrid" class="custom-slots-grid"></div>
+            <div style="margin-top:12px; display:flex; justify-content:flex-end;">
+              <button type="button" id="btnApplyCustomPlate" class="btn btn-primary">
+                ✅ 儲存並套用此自訂餐盤
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 餐別切換器：一般葷食菜單 vs 素食專用菜單 -->
+        <div id="menuTrackTabs" class="menu-track-tabs" role="tablist" aria-label="餐別菜單切換">
+          <button type="button" class="menu-track-btn active" data-track="regular">
+            🍖 一般葷食菜單
+          </button>
+          <button type="button" class="menu-track-btn" data-track="veg">
+            🥬 素食專用菜單
+          </button>
+        </div>
+
+        <h3 style="margin:14px 0 10px; color:var(--green-deep); font-size:1.05rem;">2. 本週標準菜單設定與附餐營養基準</h3>
+
+        <!-- 星期切換標籤列（週一至週五） -->
+        <div id="weekdayTabs" class="weekday-tabs" role="tablist" aria-label="本週星期菜單切換"></div>
+
+        <!-- 團膳菜單圖檔 AI 解析上傳面板 -->
+        <div id="cateringMenuAiPanel" class="custom-plate-panel hidden" style="margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <strong style="color:var(--green-deep); font-size:1.02rem;">📷 團膳菜單快速建檔（AI 解析菜名與營養估算）</strong>
+            <button type="button" id="btnCloseCateringPanel" class="btn btn-outline btn-sm">收合面板</button>
+          </div>
+          <div class="upload-zone" style="background:#FFFFFF;">
+            <p class="upload-guide-text" style="font-size:0.92rem;">上傳團膳業者提供的菜單圖檔或紙本翻拍照（JPG / PNG）</p>
+            <input type="file" id="cateringMenuPhotoInput" accept="image/png,image/jpeg,image/*" class="hidden" />
+            <div class="upload-btn-row">
+              <button type="button" id="btnTriggerCateringPhoto" class="btn btn-outline btn-sm">
+                📷 選擇團膳菜單圖檔
+              </button>
+              <button type="button" id="btnLoadDemoCateringMenu" class="btn btn-secondary btn-sm">
+                🖼️ 載入示範團膳週菜單圖
+              </button>
+            </div>
+            <div id="cateringPhotoPreviewWrap" class="photo-preview-wrap hidden">
+              <div id="cateringPhotoScanOverlay" class="scan-overlay hidden">
+                <div class="scan-line"></div>
+                <span class="scan-badge">🤖 AI 正在辨識菜名並依食藥署份量估算營養素...</span>
+              </div>
+              <img id="cateringPhotoPreviewImg" src="" alt="團膳菜單預覽圖" />
+            </div>
+          </div>
+          <div style="display:flex; justify-content:center;">
+            <button type="button" id="btnParseCateringMenu" class="btn btn-primary" style="width:100%; max-width:380px;">
+              ✨ AI 解析菜名並自動估算營養素
+            </button>
+          </div>
+        </div>
+
+        <div id="cateringAiBadge" class="ai-tfda-badge hidden">
+          ✨ 已由 AI 依食藥署標準份量自動估算營養素（待營養師確認）
+        </div>
+
+        <div id="dietitianMenuEditor" class="menu-edit-grid"></div>
+
+        <div style="margin-top: 16px; display:flex; justify-content:flex-end;">
+          <button type="button" id="btnSaveMenuSettings" class="btn btn-primary">
+            💾 儲存菜單與餐具設定（同步全系統）
+          </button>
+        </div>
+      </div>
+
+      <!-- 分區 4：外包團膳廠商對接單 -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2>🍱 外包團膳廠商對接單：下週訂餐統計與營養師烹調建議</h2>
+          <span class="tag tag-texture">即時連動全院出席名冊</span>
+        </div>
+
+        <div id="vendorStatsGrid" class="vendor-stats-grid"></div>
+
+        <div style="margin-top:14px;">
+          <label for="cateringVendorNotes" style="display:block; font-weight:800; color:var(--green-deep); margin-bottom:6px;">
+            📝 營養師給團膳廠商之烹調建議（可直接編輯）：
+          </label>
+          <textarea id="cateringVendorNotes" class="review-textarea">1. 質地處理：軟質餐與細碎餐請延長蒸煮時間，葉菜類切 1 公分以下細段，避免長輩咀嚼困難。
+2. 蒸煮比例優化：主食軟飯水分請依 1:1.3 蒸煮，魚肉類務必去刺並保留濕潤醬汁。
+3. 過敏與低鈉提醒：素食（蛋奶素／全素）請分鍋烹調避免交叉污染；湯品與滷汁請減鈉 20%（高血壓個案適用）。</textarea>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; margin-top:10px;">
+          <button type="button" id="btnCopyVendorOrder" class="btn btn-primary">
+            📋 一鍵複製團膳訂餐與建議單
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 視角 3：家屬聯絡簿預覽端 ==================== -->
+    <section id="viewFamily" class="hidden">
+      <div class="panel-card no-print">
+        <div class="family-toolbar">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+            <label for="familySeniorSelect" style="font-weight:800; color:var(--green-deep);">
+              👴 選擇長輩聯絡簿：
+            </label>
+            <select id="familySeniorSelect" class="family-select"></select>
+          </div>
+          <span id="familyVerifyBadge" class="status-badge badge-gray">審核狀態</span>
+        </div>
+      </div>
+
+      <!-- 電子聯絡簿圖文月報卡片（A4 列印範圍） -->
+      <article id="familyReportCard" class="family-report-card"></article>
+
+      <div class="family-export-actions no-print">
+        <button type="button" id="btnCopyFamilyReport" class="btn btn-secondary">
+          📋 一鍵複製報告文字（貼入電子聯絡簿）
+        </button>
+        <button type="button" id="btnPrintFamilyReport" class="btn btn-primary">
+          🖨️ 列印／匯出紙本聯絡簿附件
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 照服員端底部導覽列 -->
+  <nav class="bottom-nav" id="caregiverBottomNav" aria-label="照服員端功能導覽">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-item active" data-tab="home">
+        <span class="nav-icon" aria-hidden="true">📋</span>
+        <span>今日紀錄</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="trends">
+        <span class="nav-icon" aria-hidden="true">📈</span>
+        <span>長期趨勢分析</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="menu">
+        <span class="nav-icon" aria-hidden="true">🍽️</span>
+        <span>今日菜單檢視</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 單張俯拍紀錄與 AI 辨識互動視窗 (Modal) -->
+  <div id="recordModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="modalTitle">📸 餐盤俯拍與營養紀錄</h2>
+        <button type="button" id="btnCloseModal" class="modal-close-btn" aria-label="關閉視窗">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- 1. 長輩個人飲食基準與今日對應餐格 -->
+        <section class="modal-section">
+          <h3 class="modal-section-title">1. 個人飲食基準與今日對應菜單</h3>
+          <div id="modalVegAutoBadge" class="veg-auto-badge hidden">
+            🥬 已自動套用【素食專用菜單】基準進行分析
+          </div>
+          <div id="modalBaselineChips" class="baseline-chips"></div>
+
+          <!-- 今日供餐份量即時切換（照服員現場調整） -->
+          <div id="modalPortionSwitcher" class="modal-portion-bar">
+            <div style="font-size:0.88rem; font-weight:800; color:var(--green-deep); margin-bottom:6px;">
+              🍚 今日供餐份量即時切換（即時重算熱量與基準）：
+            </div>
+            <div id="modalPortionPills" class="portion-pills-row">
+              <button type="button" class="portion-pill-btn" data-modal-portion="大份">大份 (1.2x)</button>
+              <button type="button" class="portion-pill-btn" data-modal-portion="全份">全份 (1.0x)</button>
+              <button type="button" class="portion-pill-btn" data-modal-portion="半份">半份 (0.5x)</button>
+            </div>
+            <div id="modalPortionReasonWrap" class="portion-reason-wrap hidden">
+              <span style="font-size:0.84rem; font-weight:800; color:#92400E;">⚠️ 調降為半份原因（自動通知營養師覆核）：</span>
+              <select id="modalPortionReasonSelect" class="diet-adjust-select" style="margin-top:4px;">
+                <option value="近期退化／咀嚼變慢">近期退化／咀嚼變慢</option>
+                <option value="今日食慾較差">今日食慾較差</option>
+                <option value="家屬交代減量">家屬交代減量</option>
+              </select>
+            </div>
+          </div>
+
+          <p id="modalMedicalNotes" style="margin:0 0 10px; font-size:0.9rem; color:var(--text-muted); font-weight:600;"></p>
+          <div id="modalMenuGrid" class="menu-mini-grid"></div>
+        </section>
+
+        <!-- 2. 上傳／拍攝托盤正上方俯拍照 -->
+        <section class="modal-section">
+          <h3 class="modal-section-title">2. 上傳／拍攝托盤正上方俯拍照</h3>
+          <div class="upload-zone">
+            <p class="upload-guide-text">📐 請將「L 型識別名牌」、「主餐盤」與「附餐（湯碗／水果碟）」完整置入托盤俯拍框線內</p>
+            <p class="upload-sub-text">支援手機相機直接拍攝或從相簿選擇照片</p>
+            <input type="file" id="platePhotoInput" accept="image/*" capture="environment" class="hidden" />
+            <div class="upload-btn-row">
+              <button type="button" id="btnTriggerPhoto" class="btn btn-primary">
+                📷 拍攝／選擇托盤照片
+              </button>
+              <button type="button" id="btnUseSamplePhoto" class="btn btn-secondary">
+                🖼️ 使用示範托盤照片
+              </button>
+            </div>
+            <div id="photoPreviewWrap" class="photo-preview-wrap hidden">
+              <span class="l-frame-overlay">L 型名牌＋托盤框線對齊區</span>
+              <div id="photoScanOverlay" class="scan-overlay hidden">
+                <div class="scan-line"></div>
+                <span class="scan-badge">🤖 AI 視覺辨識掃描中...</span>
+              </div>
+              <img id="photoPreviewImg" src="" alt="托盤俯拍預覽圖" />
+            </div>
+          </div>
+
+          <!-- L 型餐卡姓名不符防呆警示 -->
+          <div id="modalMismatchAlert" class="mismatch-alert-box hidden"></div>
+
+          <div style="margin-top: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+            <button type="button" id="btnRunAI" class="btn btn-primary" style="width: 100%; max-width: 440px;">
+              ✨ 執行 AI 剩食與營養辨識
+            </button>
+          </div>
+
+          <!-- 摺疊式 AI 助手 API 設定（選填） -->
+          <details class="ai-settings-details">
+            <summary>⚙️ AI 助手 API 設定（選填｜預設使用 gemini-2.5-flash）</summary>
+            <div class="ai-settings-body">
+              <label for="geminiApiKeyInput" style="font-size:0.86rem; font-weight:700; color:var(--text-muted);">
+                Google Gemini API Key（未填寫或使用示範照片時，將自動啟用 Demo 智慧模擬辨識）：
+              </label>
+              <input
+                type="password"
+                id="geminiApiKeyInput"
+                class="api-key-input"
+                placeholder="貼上 Gemini API Key（AIza...）"
+                autocomplete="off"
+              />
+            </div>
+          </details>
+        </section>
+
+        <!-- 3. AI 辨識結果、滑桿微調與附餐快速列 -->
+        <section class="modal-section">
+          <h3 class="modal-section-title">3. 進食比例、附餐紀錄與營養換算</h3>
+          <div class="ai-summary-banner">
+            <div class="ai-metrics">
+              <span>整體進食：<strong id="modalOverallPct">0%</strong></span>
+              <span>攝取熱量：<strong id="modalConsumedKcal">0 kcal</strong></span>
+              <span>蛋白質：<strong id="modalConsumedProtein">0g</strong></span>
+              <span>纖維：<strong id="modalConsumedFiber">0g</strong></span>
+            </div>
+            <span id="modalStatusBadge" class="status-badge badge-gray">尚未辨識</span>
+          </div>
+
+          <div id="modalSlidersList" class="slider-list"></div>
+
+          <!-- 附餐（湯品與水果）快速點選列 -->
+          <div id="modalSideDishes" class="side-dishes-box"></div>
+
+          <div id="modalAISuggestion" class="ai-suggestion-box">
+            💡 點擊上方「執行 AI 剩食與營養辨識」或直接調整滑桿與附餐，系統將自動產生照護建議。
+          </div>
+        </section>
+
+        <!-- 4. 特殊情況標籤與備註 -->
+        <section class="modal-section">
+          <h3 class="modal-section-title">4. 特殊情況標籤與照護備註</h3>
+          <div id="modalSpecialTags" class="special-tags-grid"></div>
+          <textarea
+            id="modalNoteInput"
+            class="note-textarea"
+            placeholder="輸入照護觀察備註（例如：假牙微鬆、青菜咬不太動、下午可補充豆漿）..."
+          ></textarea>
+        </section>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btnCancelModal" class="btn btn-outline">取消</button>
+        <button type="button" id="btnSaveRecord" class="btn btn-primary">
+          ✅ 確認並儲存紀錄
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 回收車自動掃描歸檔視窗 (Modal) -->
+  <div id="cartScanModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cartModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header" style="flex-wrap:wrap; gap:10px;">
+        <h2 id="cartModalTitle">📸 回收車自動辨識歸檔（免選名冊）</h2>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div id="cartFeedbackToggle" class="feedback-mode-pills">
+            <button type="button" class="feedback-pill active" data-feedback-mode="audio">🔊 提示音模式</button>
+            <button type="button" class="feedback-pill" data-feedback-mode="vibrate">📳 靜音震動模式</button>
+          </div>
+          <button type="button" id="btnCloseCartModal" class="modal-close-btn" aria-label="關閉視窗">✕</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <section class="modal-section">
+          <h3 class="modal-section-title">1. 拍攝或上傳餐盤俯拍照</h3>
+          <div class="upload-zone">
+            <p class="upload-guide-text">📐 請將「L 型識別名牌」與「四格餐盤」完整置入框線內</p>
+            <input type="file" id="cartPhotoInput" accept="image/*" capture="environment" class="hidden" />
+            <div class="upload-btn-row">
+              <button type="button" id="btnTriggerCartPhoto" class="btn btn-primary">
+                📷 拍攝餐盤（喚起後置鏡頭）
+              </button>
+              <button type="button" id="btnRunCartAI" class="btn btn-secondary hidden">
+                ✨ 重新辨識此照片
+              </button>
+            </div>
+            <div id="cartPhotoPreviewWrap" class="photo-preview-wrap hidden">
+              <div id="cartPhotoScanOverlay" class="scan-overlay hidden">
+                <div class="scan-line"></div>
+                <span class="scan-badge">🤖 正在辨識 L 型餐牌姓名與餐盤狀態...</span>
+              </div>
+              <img id="cartPhotoPreviewImg" src="" alt="回收車餐盤俯拍預覽" />
+            </div>
+          </div>
+
+          <details class="ai-settings-details">
+            <summary>⚙️ AI 視覺辨識設定（填入 Gemini API Key 以啟用真實鏡頭辨識）</summary>
+            <div class="ai-settings-body">
+              <label for="cartGeminiApiKeyInput" style="font-size:0.86rem; font-weight:700; color:var(--text-muted);">
+                Google Gemini API Key（將與系統設定同步）：
+              </label>
+              <input
+                type="password"
+                id="cartGeminiApiKeyInput"
+                class="api-key-input"
+                placeholder="貼上 Gemini API Key（AIza...）"
+                autocomplete="off"
+              />
+            </div>
+          </details>
+        </section>
+
+        <!-- 識別成功綠色橫幅 -->
+        <div id="cartMatchBanner" class="cart-match-banner hidden"></div>
+
+        <!-- 識別失敗紅色警告框＋手動指定長輩 -->
+        <div id="cartErrorBanner" class="mismatch-alert-box hidden">
+          <div id="cartErrorMessage" style="font-weight:800; font-size:1rem; margin-bottom:8px;">
+            ⚠️ 無法辨識餐牌或餐盤歪斜，請確認餐牌名字
+          </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <label for="cartManualSeniorSelect" style="font-weight:700;">手動指定長輩：</label>
+            <select id="cartManualSeniorSelect" class="diet-adjust-select" style="width:auto; min-width:200px; margin-top:0;"></select>
+            <button type="button" id="btnCartManualAssign" class="btn btn-primary btn-sm">套用此長輩並載入分析</button>
+          </div>
+        </div>
+
+        <!-- 辨識後 3 秒微調滑桿區 -->
+        <section id="cartResultSection" class="modal-section hidden">
+          <h3 class="modal-section-title">2. 剩食比例辨識與 3 秒快速微調</h3>
+          <div class="ai-summary-banner">
+            <div class="ai-metrics">
+              <span>整體進食：<strong id="cartOverallPct">0%</strong></span>
+              <span>攝取熱量：<strong id="cartConsumedKcal">0 kcal</strong></span>
+              <span>蛋白質：<strong id="cartConsumedProtein">0g</strong></span>
+            </div>
+            <span id="cartStatusBadge" class="status-badge badge-gray">待辨識</span>
+          </div>
+          <div id="cartSlidersList" class="slider-list"></div>
+          <div id="cartAISuggestion" class="ai-suggestion-box"></div>
+        </section>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btnCancelCartModal" class="btn btn-outline">關閉</button>
+        <button type="button" id="btnCartSaveRecord" class="btn btn-primary" disabled>
+          ✅ 確認儲存歸檔
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SheetJS CDN（支援 .xlsx 匯入） -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <script src="data.js"></script>
+  <script src="utils.js"></script>
+  <script src="sync.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
