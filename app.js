@@ -2172,7 +2172,6 @@ window.JabadayApp = (() => {
       const isVeg = Utils.isVegetarianSenior(senior);
       els.cartErrorBanner.classList.add('hidden');
       els.cartMatchBanner.classList.remove('hidden');
-      els.cartMatchBanner.textContent = `✅ 叮咚！已識別餐牌【${senior.name}】（${senior.id}｜${senior.dietType}），自動套用${isVeg ? '素食' : '一般'}基準並載入分析`;
 
       els.cartSlidersList.innerHTML = menu.compartments
         .map((c) => {
@@ -2191,8 +2190,82 @@ window.JabadayApp = (() => {
         .join('');
 
       updateCartMetrics(senior);
+      const saved = commitCartRecord(senior, false);
+      els.cartMatchBanner.textContent = `✅ 叮咚！已識別餐牌【${senior.name}】（${senior.id}｜${senior.dietType}）並自動歸檔完成（${saved.meta.label} ${saved.nutrition.overallPct}%｜已同步首頁與雲端）`;
       els.cartResultSection.classList.remove('hidden');
       els.btnCartSaveRecord.disabled = false;
+    }
+
+    function commitCartRecord(senior, isManualSave = false) {
+      const menu = cartContext.effectiveMenu || state.dailyMenu;
+      const nutrition = Utils.calculateNutrition(
+        cartContext.compartments,
+        senior,
+        menu,
+        cartContext.soupPct,
+        cartContext.fruitPct
+      );
+      const status = Utils.determineStatus(nutrition.overallPct);
+      const meta = Utils.getStatusMeta(status);
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      senior.status = status;
+      senior.statusSummary =
+        status === 'green'
+          ? `進食正常（${nutrition.overallPct}%）`
+          : status === 'yellow'
+          ? `輕微波動（${nutrition.overallPct}%）`
+          : `進食偏低（${nutrition.overallPct}%），需關注`;
+
+      senior.todayRecord = {
+        recordedAt: timeStr,
+        photoDataUrl: cartContext.photoDataUrl,
+        aiAnalyzed: true,
+        compartments: { ...cartContext.compartments },
+        soupPct: cartContext.soupPct,
+        fruitPct: cartContext.fruitPct,
+        overallPct: nutrition.overallPct,
+        consumedKcal: nutrition.consumedKcal,
+        consumedProtein: nutrition.consumedProtein,
+        consumedCarbs: nutrition.consumedCarbs,
+        consumedFiber: nutrition.consumedFiber,
+        tags: senior.todayRecord?.tags || [],
+        note: isManualSave ? '由回收車自動掃描歸檔（照服員微調）' : '由回收車自動掃描歸檔',
+        aiSuggestion: cartContext.aiSuggestion,
+      };
+
+      // 更新今日歷史趨勢點
+      const todayISO = Data.getTodayISO();
+      const existingPoint = senior.history.find((h) => h.date === todayISO);
+      if (existingPoint) {
+        existingPoint.overallPct = nutrition.overallPct;
+        existingPoint.calories = nutrition.consumedKcal;
+        existingPoint.protein = nutrition.consumedProtein;
+      } else {
+        senior.history.push({
+          date: todayISO,
+          overallPct: nutrition.overallPct,
+          calories: nutrition.consumedKcal,
+          protein: nutrition.consumedProtein,
+        });
+      }
+
+      senior.dietitianReview = senior.dietitianReview || { reviewStatus: 'pending', aiDraft: '' };
+      senior.dietitianReview.reviewStatus = 'pending';
+      senior.dietitianReview.urgent = status === 'red';
+
+      Data.saveState(state);
+      Sync?.publishUpdate(state, `回收車自動歸檔：${senior.name}`);
+      renderDashboard();
+
+      if (isManualSave) {
+        showToast(`💾 已儲存 ${senior.name} 的微調比例（${meta.label} ${nutrition.overallPct}%）`);
+      } else {
+        showToast(`⚡ 已自動歸檔 ${senior.name}（${meta.label} ${nutrition.overallPct}%），可繼續拍攝下一位或直接關閉`);
+      }
+
+      return { nutrition, status, meta };
     }
 
     function triggerCartErrorState(reasonText) {
@@ -2356,53 +2429,8 @@ window.JabadayApp = (() => {
     els.btnCartSaveRecord.addEventListener('click', () => {
       const senior = state.seniors.find((s) => s.id === cartContext.seniorId);
       if (!senior) return;
-      const menu = cartContext.effectiveMenu || state.dailyMenu;
-      const nutrition = Utils.calculateNutrition(
-        cartContext.compartments,
-        senior,
-        menu,
-        cartContext.soupPct,
-        cartContext.fruitPct
-      );
-      const status = Utils.determineStatus(nutrition.overallPct);
-      const meta = Utils.getStatusMeta(status);
-      const now = new Date();
-      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-
-      senior.status = status;
-      senior.statusSummary =
-        status === 'green'
-          ? `進食正常（${nutrition.overallPct}%）`
-          : status === 'yellow'
-          ? `輕微波動（${nutrition.overallPct}%）`
-          : `進食偏低（${nutrition.overallPct}%），需關注`;
-
-      senior.todayRecord = {
-        recordedAt: timeStr,
-        photoDataUrl: cartContext.photoDataUrl,
-        aiAnalyzed: true,
-        compartments: { ...cartContext.compartments },
-        soupPct: cartContext.soupPct,
-        fruitPct: cartContext.fruitPct,
-        overallPct: nutrition.overallPct,
-        consumedKcal: nutrition.consumedKcal,
-        consumedProtein: nutrition.consumedProtein,
-        consumedCarbs: nutrition.consumedCarbs,
-        consumedFiber: nutrition.consumedFiber,
-        tags: senior.todayRecord?.tags || [],
-        note: '由回收車自動掃描歸檔',
-        aiSuggestion: cartContext.aiSuggestion,
-      };
-
-      senior.dietitianReview = senior.dietitianReview || { reviewStatus: 'pending', aiDraft: '' };
-      senior.dietitianReview.reviewStatus = 'pending';
-      senior.dietitianReview.urgent = status === 'red';
-
-      Data.saveState(state);
-      Sync?.publishUpdate(state, `回收車掃描歸檔：${senior.name}`);
+      commitCartRecord(senior, true);
       closeCartScannerModal();
-      renderDashboard();
-      showToast(`✅ 回收車已歸檔 ${senior.name}（${meta.label} ${nutrition.overallPct}%）`);
     });
 
     // ==================== 任務三：複製團膳對接單 ====================
