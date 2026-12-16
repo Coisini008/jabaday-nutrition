@@ -2072,3 +2072,221 @@ input[type='range'].intake-slider {
   color: #E8F5E9;
   white-space: nowrap;
 }
+
+
+/* =========================================================
+   手機版評審試用直覺化優化（< 640px Mobile-First Polish）
+   ========================================================= */
+@media (max-width: 639px) {
+  /* 防止 iOS Safari 點擊輸入框時自動放大畫面 */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* 頂部角色切換列：精簡高度、三端並排一目了然 */
+  .role-switcher-bar {
+    position: relative;
+    padding: 10px 12px;
+  }
+
+  .role-switcher-inner {
+    gap: 8px;
+  }
+
+  .brand-logo {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .brand-title {
+    font-size: 1.08rem;
+  }
+
+  .role-pills {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .role-pill {
+    padding: 8px 4px;
+    font-size: 0.82rem;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-height: 40px;
+  }
+
+  .btn-reset-demo {
+    grid-column: 1 / -1;
+    justify-self: end;
+    font-size: 0.76rem;
+    padding: 4px 10px;
+  }
+
+  .sync-code-bar {
+    width: 100%;
+    justify-content: space-between;
+    padding: 6px 10px;
+    border-radius: 12px;
+  }
+
+  .sync-code-input {
+    width: 84px;
+    font-size: 14px !important;
+  }
+
+  /* 主內容區與儀表板 */
+  .app-container {
+    padding: 12px 12px 96px;
+  }
+
+  .dashboard-header {
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  .header-info h1 {
+    font-size: 1.22rem;
+  }
+
+  .header-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .header-actions .cart-scanner-entry {
+    grid-column: 1 / -1;
+  }
+
+  .header-actions #btnImportExcel,
+  .header-actions #btnLoadSampleList {
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 0.86rem;
+  }
+
+  .stat-card {
+    padding: 10px 12px;
+  }
+
+  .stat-value {
+    font-size: 1.65rem;
+  }
+
+  /* 篩選頁籤改為單排橫向滑動，不折行佔空間 */
+  .filter-toolbar {
+    gap: 10px;
+  }
+
+  .filter-tabs {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .filter-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-tab {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 6px 14px;
+    font-size: 0.88rem;
+    white-space: nowrap;
+  }
+
+  .search-box {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  /* 長輩卡片：頭像精簡、右側按鈕改為滿寬單手大按鈕 */
+  .senior-card {
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  .senior-card-main {
+    gap: 12px;
+  }
+
+  .avatar-circle {
+    width: 58px;
+    height: 58px;
+    font-size: 1.25rem;
+    border-width: 4px;
+  }
+
+  .senior-name {
+    font-size: 1.18rem;
+  }
+
+  .senior-card-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .btn-card-action {
+    width: 100%;
+    min-height: 48px;
+  }
+
+  /* 底部導覽列支援 iPhone 安全區域 */
+  .bottom-nav {
+    padding: 6px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .nav-item {
+    min-height: 50px;
+    font-size: 0.82rem;
+  }
+
+  /* 彈窗改為手機 Bottom-Sheet 體驗 */
+  .modal-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .modal-dialog {
+    max-width: 100%;
+    max-height: 92vh;
+    border-radius: 18px 18px 0 0;
+  }
+
+  .modal-body {
+    padding: 14px;
+  }
+
+  .modal-footer {
+    padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+    flex-wrap: nowrap;
+  }
+
+  .modal-footer .btn {
+    flex: 1;
+    min-height: 48px;
+  }
+
+  /* Toast 提示在手機上方置中顯示 */
+  .toast-container {
+    top: 12px;
+    left: 12px;
+    right: 12px;
+  }
+
+  .toast {
+    text-align: center;
+    font-size: 0.9rem;
+  }
+}
