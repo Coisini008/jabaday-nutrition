@@ -2639,6 +2639,8 @@ window.JabadayApp = (() => {
 
   function init() {
     cacheDom();
+    els.seniorSearchInput.value = '';
+    searchQuery = '';
     bindEvents();
     bindSyncEvents();
     renderDashboard();

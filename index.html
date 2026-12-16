@@ -10,7 +10,7 @@
     href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=20261216j" />
+  <link rel="stylesheet" href="styles.css?v=20261216k" />
 </head>
 <body>
   <!-- 頂部：角色切換導覽列（三端共用同一份 State / LocalStorage） -->
@@ -154,9 +154,11 @@
             <input
               type="search"
               id="seniorSearchInput"
+              name="senior_search_filter"
               class="search-input"
               placeholder="搜尋長輩姓名..."
               aria-label="搜尋長輩姓名"
+              autocomplete="off"
             />
           </div>
         </section>
@@ -700,9 +702,9 @@
 
   <!-- SheetJS CDN（支援 .xlsx 匯入） -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-  <script src="data.js?v=20261216j"></script>
-  <script src="utils.js?v=20261216j"></script>
-  <script src="sync.js?v=20261216j"></script>
-  <script src="app.js?v=20261216j"></script>
+  <script src="data.js?v=20261216k"></script>
+  <script src="utils.js?v=20261216k"></script>
+  <script src="sync.js?v=20261216k"></script>
+  <script src="app.js?v=20261216k"></script>
 </body>
 </html>
