@@ -191,8 +191,8 @@ window.JabadayUtils = (() => {
     }
   }
 
-  // 壓縮圖片至最大寬度 900px，加速 Gemini Vision 上傳並避免超時
-  function compressImageDataUrl(dataUrl, maxWidth = 900, quality = 0.82) {
+  // 壓縮圖片至最大寬度 720px，加速手機 4G 上傳並避免超時
+  function compressImageDataUrl(dataUrl, maxWidth = 720, quality = 0.78) {
     return new Promise((resolve) => {
       const img = new Image();
       img.onload = () => {
@@ -213,8 +213,8 @@ window.JabadayUtils = (() => {
     });
   }
 
-  // 帶 15 秒超時保護的 fetch
-  async function fetchWithTimeout(url, options, timeoutMs = 15000) {
+  // 帶 12 秒超時保護的 fetch
+  async function fetchWithTimeout(url, options, timeoutMs = 12000) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
@@ -280,12 +280,9 @@ window.JabadayUtils = (() => {
       });
     };
 
-    let response = await callGeminiEndpoint('gemini-3.8-flash');
+    let response = await callGeminiEndpoint('gemini-3.5-flash-lite');
     if ([400, 404, 429, 500, 503].includes(response.status)) {
-      response = await callGeminiEndpoint('gemini-3.5-flash-lite');
-    }
-    if ([400, 404, 429, 500, 503].includes(response.status)) {
-      response = await callGeminiEndpoint('gemini-3.5-flash');
+      response = await callGeminiEndpoint('gemini-3.8-flash');
     }
 
     if (!response.ok) {
@@ -1147,12 +1144,9 @@ window.JabadayUtils = (() => {
       });
     };
 
-    let response = await callCartEndpoint('gemini-3.8-flash');
+    let response = await callCartEndpoint('gemini-3.5-flash-lite');
     if ([400, 404, 429, 500, 503].includes(response.status)) {
-      response = await callCartEndpoint('gemini-3.5-flash-lite');
-    }
-    if ([400, 404, 429, 500, 503].includes(response.status)) {
-      response = await callCartEndpoint('gemini-3.5-flash');
+      response = await callCartEndpoint('gemini-3.8-flash');
     }
 
     if (!response.ok) {
