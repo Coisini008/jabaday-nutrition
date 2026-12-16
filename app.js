@@ -608,6 +608,9 @@ window.JabadayApp = (() => {
     els.btnRunAI.disabled = true;
     els.btnRunAI.textContent = '⏳ AI 視覺辨識中...';
     els.photoScanOverlay.classList.remove('hidden');
+    els.modalStatusBadge.className = 'status-badge badge-gray';
+    els.modalStatusBadge.textContent = '⏳ AI 辨識中，請稍候...';
+    els.modalAISuggestion.textContent = '⏳ 正在將壓縮後的餐盤照片送交 AI 分析，完成後將自動更新上方比例與建議...';
 
     let result;
     try {

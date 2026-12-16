@@ -191,9 +191,48 @@ window.JabadayUtils = (() => {
     }
   }
 
-  // 【模式 A】真實呼叫 Google Gemini Vision API (gemini-2.5-flash)
+  // 壓縮圖片至最大寬度 900px，加速 Gemini Vision 上傳並避免超時
+  function compressImageDataUrl(dataUrl, maxWidth = 900, quality = 0.82) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        if (img.width <= maxWidth) {
+          resolve(dataUrl);
+          return;
+        }
+        const scale = maxWidth / img.width;
+        const canvas = document.createElement('canvas');
+        canvas.width = maxWidth;
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
+    });
+  }
+
+  // 帶 15 秒超時保護的 fetch
+  async function fetchWithTimeout(url, options, timeoutMs = 15000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await fetch(url, { ...options, signal: controller.signal });
+    } catch (err) {
+      if (err.name === 'AbortError') {
+        throw new Error('連線逾時（超過 15 秒），請檢查網路或稍後重試');
+      }
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  // 【模式 A】真實呼叫 Google Gemini Vision API
   async function runGeminiVisionAI(apiKey, photoDataUrl, senior, dailyMenu) {
-    const base64Match = photoDataUrl.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
+    const compressedUrl = await compressImageDataUrl(photoDataUrl);
+    const base64Match = compressedUrl.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
     if (!base64Match) {
       throw new Error('圖片格式無法解析為 Base64');
     }
@@ -221,7 +260,7 @@ window.JabadayUtils = (() => {
 
     const callGeminiEndpoint = async (modelName) => {
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
-      return fetch(endpoint, {
+      return fetchWithTimeout(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1056,7 +1095,8 @@ window.JabadayUtils = (() => {
 
   // 回收車模式專用：真實呼叫 Gemini Vision 辨識餐牌姓名、餐盤是否歪斜/遮擋及剩食比例
   async function runCartGeminiVisionAI(apiKey, photoDataUrl, seniors, dailyMenu) {
-    const base64Match = photoDataUrl.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
+    const compressedUrl = await compressImageDataUrl(photoDataUrl);
+    const base64Match = compressedUrl.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
     if (!base64Match) {
       throw new Error('圖片格式無法解析為 Base64');
     }
@@ -1084,7 +1124,7 @@ window.JabadayUtils = (() => {
 
     const callCartEndpoint = async (modelName) => {
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
-      return fetch(endpoint, {
+      return fetchWithTimeout(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
