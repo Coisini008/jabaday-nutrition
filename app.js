@@ -58,6 +58,7 @@ window.JabadayApp = (() => {
     els.btnResetDemo = document.getElementById('btnResetDemo');
     els.syncCodeInput = document.getElementById('syncCodeInput');
     els.btnApplySyncCode = document.getElementById('btnApplySyncCode');
+    els.btnPushSyncNow = document.getElementById('btnPushSyncNow');
     els.syncStatusBadge = document.getElementById('syncStatusBadge');
     els.viewCaregiver = document.getElementById('viewCaregiver');
     els.viewDietitian = document.getElementById('viewDietitian');
@@ -2477,15 +2478,55 @@ window.JabadayApp = (() => {
     if (!payload) return;
     if (Array.isArray(payload.seniors)) {
       payload.seniors.forEach((remoteS) => {
-        const localIdx = state.seniors.findIndex((ls) => ls.id === remoteS.id);
+        const localIdx = state.seniors.findIndex((ls) => ls.id === remoteS.id || ls.name === remoteS.name);
         if (localIdx >= 0) {
-          const existingPhoto = state.seniors[localIdx].todayRecord?.photoDataUrl || null;
-          state.seniors[localIdx] = remoteS;
+          const localS = state.seniors[localIdx];
+          const existingPhoto = localS.todayRecord?.photoDataUrl || null;
+          const existingHistory = Array.isArray(localS.history) ? localS.history : [];
+          const existingDraft = localS.dietitianReview?.aiDraft || '';
+
+          state.seniors[localIdx] = {
+            ...localS,
+            ...remoteS,
+            history: existingHistory,
+            dietitianReview: {
+              ...(localS.dietitianReview || {}),
+              ...(remoteS.dietitianReview || {}),
+              aiDraft: remoteS.dietitianReview?.aiDraft || existingDraft,
+            },
+          };
+
           if (state.seniors[localIdx].todayRecord && !state.seniors[localIdx].todayRecord.photoDataUrl && existingPhoto) {
             state.seniors[localIdx].todayRecord.photoDataUrl = existingPhoto;
           }
+          if (remoteS.todayRecord) {
+            const todayISO = Data.getTodayISO();
+            const pt = state.seniors[localIdx].history.find((h) => h.date === todayISO);
+            if (pt) {
+              pt.overallPct = remoteS.todayRecord.overallPct;
+              pt.calories = remoteS.todayRecord.consumedKcal;
+              pt.protein = remoteS.todayRecord.consumedProtein;
+            } else {
+              state.seniors[localIdx].history.push({
+                date: todayISO,
+                overallPct: remoteS.todayRecord.overallPct,
+                calories: remoteS.todayRecord.consumedKcal,
+                protein: remoteS.todayRecord.consumedProtein,
+              });
+            }
+          }
         } else {
-          state.seniors.push(remoteS);
+          const newSenior = {
+            ...remoteS,
+            history: Data.buildHistory([80, 82, 78, 85, 80, 82, remoteS.todayRecord?.overallPct ?? null], 80, 4),
+            dietitianReview: remoteS.dietitianReview || {
+              reviewStatus: 'pending',
+              urgent: remoteS.status === 'red',
+              aiDraft: `${remoteS.name}本月整體進食穩定。`,
+              quickOrders: [],
+            },
+          };
+          state.seniors.push(newSenior);
         }
       });
     }
@@ -2528,6 +2569,10 @@ window.JabadayApp = (() => {
     };
 
     els.btnApplySyncCode.addEventListener('click', applyCode);
+    els.btnPushSyncNow.addEventListener('click', () => {
+      Sync?.publishUpdate(state, `手動推播名單（共 ${state.seniors.length} 位）`);
+      showToast(`🔄 已將目前 ${state.seniors.length} 位長輩名單與紀錄推播至「${state.syncCode}」頻道！`);
+    });
     els.syncCodeInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') applyCode();
     });

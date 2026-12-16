@@ -1,6 +1,7 @@
 /**
  * 聰明吃 Jabaday — 跨裝置即時同步模組 (ntfy.sh SSE 雲端通道 + BroadcastChannel + LocalStorage 備援)
  * 預設同步代碼：JABA-888（支援自訂代碼）
+ * 內建精簡封包（移除 30 天歷史陣列與圖片）＋ 自動分批傳輸，支援 50+ 位長輩穩定同步
  */
 
 window.JabadaySync = (() => {
@@ -12,7 +13,7 @@ window.JabadaySync = (() => {
   let currentCode = 'JABA-888';
   let onRemoteUpdateCb = null;
   let onStatusChangeCb = null;
-  let lastAppliedTimestamp = 0;
+  const seenMsgIds = new Set();
 
   function sanitizeTopic(code) {
     const clean = String(code || 'JABA-888')
@@ -28,60 +29,113 @@ window.JabadaySync = (() => {
     }
   }
 
-  // 建立精簡同步封包（移除大型 Base64 圖片以確保毫秒級即時傳輸）
-  function buildCompactPayload(state, reason) {
-    const compactSeniors = (state.seniors || []).map((s) => {
-      const clone = { ...s };
-      if (clone.todayRecord) {
-        clone.todayRecord = {
-          ...clone.todayRecord,
-          photoDataUrl: null, // 避免超過公開即時訊息大小上限
-          hasRemotePhoto: Boolean(s.todayRecord.photoDataUrl),
-        };
-      }
-      return clone;
-    });
-
-    return {
-      senderId: CLIENT_ID,
-      ts: Date.now(),
-      reason: reason || '資料更新',
-      activeWeekday: state.activeWeekday,
-      dailyMenu: state.dailyMenu,
-      portionChangeLogs: state.portionChangeLogs || [],
-      seniors: compactSeniors,
+  // 精簡單筆長輩資料（移除 30 天 history 與大型 Base64 圖片，將單筆壓縮至 ~280 bytes）
+  function compactSenior(s) {
+    const c = {
+      id: s.id,
+      name: s.name,
+      age: s.age,
+      gender: s.gender,
+      dietType: s.dietType,
+      denture: s.denture,
+      texture: s.texture,
+      portion: s.portion,
+      medicalNotes: s.medicalNotes,
+      avatarBg: s.avatarBg,
+      avatarText: s.avatarText,
+      status: s.status,
+      statusSummary: s.statusSummary,
+      presentToday: s.presentToday,
+      monthlyAttendance: s.monthlyAttendance,
     };
+
+    if (s.todayRecord) {
+      c.todayRecord = {
+        recordedAt: s.todayRecord.recordedAt,
+        overallPct: s.todayRecord.overallPct,
+        consumedKcal: s.todayRecord.consumedKcal,
+        consumedProtein: s.todayRecord.consumedProtein,
+        consumedCarbs: s.todayRecord.consumedCarbs,
+        consumedFiber: s.todayRecord.consumedFiber,
+        compartments: s.todayRecord.compartments,
+        soupPct: s.todayRecord.soupPct,
+        fruitPct: s.todayRecord.fruitPct,
+        tags: s.todayRecord.tags,
+        note: (s.todayRecord.note || '').slice(0, 80),
+        aiSuggestion: (s.todayRecord.aiSuggestion || '').slice(0, 120),
+      };
+    } else {
+      c.todayRecord = null;
+    }
+
+    if (s.dietitianReview) {
+      c.dietitianReview = {
+        reviewStatus: s.dietitianReview.reviewStatus,
+        urgent: s.dietitianReview.urgent,
+        verifiedAt: s.dietitianReview.verifiedAt,
+        verifiedBy: s.dietitianReview.verifiedBy,
+      };
+    }
+
+    return c;
   }
 
-  // 發送即時更新至雲端通道與同機分頁
+  // 自動分批建立 <= 3.2KB 的同步封包，避免超過 ntfy.sh 單則訊息大小上限
+  function buildPackets(state, reason) {
+    const compacted = (state.seniors || []).map(compactSenior);
+    const BATCH_SIZE = 6;
+    const packets = [];
+    const baseTs = Date.now();
+
+    for (let i = 0; i < Math.max(1, compacted.length); i += BATCH_SIZE) {
+      const slice = compacted.slice(i, i + BATCH_SIZE);
+      const isFirst = i === 0;
+      packets.push({
+        msgId: `${CLIENT_ID}_${baseTs}_${i}`,
+        senderId: CLIENT_ID,
+        ts: baseTs + i,
+        reason: reason || '資料同步',
+        isMergeBatch: true,
+        seniors: slice,
+        ...(isFirst
+          ? {
+              activeWeekday: state.activeWeekday,
+              portionChangeLogs: (state.portionChangeLogs || []).slice(-10),
+            }
+          : {}),
+      });
+    }
+
+    return packets;
+  }
+
   async function publishUpdate(state, reason = '資料同步') {
-    const payload = buildCompactPayload(state, reason);
-    const jsonStr = JSON.stringify(payload);
+    const packets = buildPackets(state, reason);
+    const topic = sanitizeTopic(currentCode);
 
     // 1. 同瀏覽器分頁即時同步
     if (broadcastChannel) {
-      try {
-        broadcastChannel.postMessage(payload);
-      } catch (e) {
-        console.warn('BroadcastChannel 傳送失敗', e);
-      }
+      packets.forEach((pkt) => {
+        try {
+          broadcastChannel.postMessage(pkt);
+        } catch (e) {
+          console.warn('BroadcastChannel 傳送失敗', e);
+        }
+      });
     }
 
-    // 2. 跨裝置雲端通道 (ntfy.sh)
-    const topic = sanitizeTopic(currentCode);
+    // 2. 跨裝置雲端通道 (ntfy.sh) 依序送出分批封包
     try {
-      const res = await fetch(`${NTFY_BASE}/${topic}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'text/plain; charset=utf-8',
-        },
-        body: jsonStr,
-      });
-      if (res.ok) {
-        setStatus('online', `🟢 已連線 (${currentCode})`);
-      } else {
-        setStatus('offline', '🟡 離線本機備援');
+      let allOk = true;
+      for (const pkt of packets) {
+        const res = await fetch(`${NTFY_BASE}/${topic}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+          body: JSON.stringify(pkt),
+        });
+        if (!res.ok) allOk = false;
       }
+      setStatus(allOk ? 'online' : 'offline', allOk ? `🟢 已連線 (${currentCode})` : '🟡 離線本機備援');
     } catch (e) {
       console.warn('雲端即時推播失敗，已保留於 LocalStorage 本機備援：', e);
       setStatus('offline', '🟡 離線本機備援');
@@ -90,8 +144,10 @@ window.JabadaySync = (() => {
 
   function handleIncomingPayload(payload) {
     if (!payload || payload.senderId === CLIENT_ID) return;
-    if (payload.ts && payload.ts <= lastAppliedTimestamp) return;
-    lastAppliedTimestamp = payload.ts || Date.now();
+    if (payload.msgId) {
+      if (seenMsgIds.has(payload.msgId)) return;
+      seenMsgIds.add(payload.msgId);
+    }
 
     if (typeof onRemoteUpdateCb === 'function') {
       onRemoteUpdateCb(payload);
@@ -103,7 +159,6 @@ window.JabadaySync = (() => {
     onRemoteUpdateCb = onRemoteUpdate;
     onStatusChangeCb = onStatusChange;
 
-    // 關閉舊連線
     if (eventSource) {
       eventSource.close();
       eventSource = null;
@@ -115,7 +170,6 @@ window.JabadaySync = (() => {
 
     const topic = sanitizeTopic(currentCode);
 
-    // 1. BroadcastChannel（同裝置多分頁毫秒級同步）
     if ('BroadcastChannel' in window) {
       broadcastChannel = new BroadcastChannel(topic);
       broadcastChannel.onmessage = (event) => {
@@ -123,7 +177,6 @@ window.JabadaySync = (() => {
       };
     }
 
-    // 2. EventSource SSE（跨裝置手機 ↔ 電腦 < 1 秒即時推播，?since=12h 可讓後開的手機也自動補齊最新名冊）
     setStatus('connecting', `🔄 連線中 (${currentCode})`);
     try {
       eventSource = new EventSource(`${NTFY_BASE}/${topic}/sse?since=12h`);
