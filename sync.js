@@ -123,10 +123,10 @@ window.JabadaySync = (() => {
       };
     }
 
-    // 2. EventSource SSE（跨裝置手機 ↔ 電腦 < 1 秒即時推播）
+    // 2. EventSource SSE（跨裝置手機 ↔ 電腦 < 1 秒即時推播，?since=12h 可讓後開的手機也自動補齊最新名冊）
     setStatus('connecting', `🔄 連線中 (${currentCode})`);
     try {
-      eventSource = new EventSource(`${NTFY_BASE}/${topic}/sse`);
+      eventSource = new EventSource(`${NTFY_BASE}/${topic}/sse?since=12h`);
       eventSource.onopen = () => {
         setStatus('online', `🟢 已連線 (${currentCode})`);
       };

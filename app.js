@@ -1324,6 +1324,7 @@ window.JabadayApp = (() => {
         }
       });
       Data.saveState(state);
+      Sync?.publishUpdate(state, `匯入出席名單（共 ${state.seniors.length} 位）`);
       renderDashboard();
       showToast(`📥 成功匯入 ${imported.length} 筆出席名單（新增 ${addedCount} 位長輩）`);
     } catch (err) {
@@ -1401,6 +1402,7 @@ window.JabadayApp = (() => {
       }
     });
     Data.saveState(state);
+    Sync?.publishUpdate(state, `載入範例名單（共 ${state.seniors.length} 位）`);
     renderDashboard();
     showToast(
       added > 0
