@@ -59,7 +59,14 @@ window.JabadayApp = (() => {
     els.syncCodeInput = document.getElementById('syncCodeInput');
     els.btnApplySyncCode = document.getElementById('btnApplySyncCode');
     els.btnPushSyncNow = document.getElementById('btnPushSyncNow');
+    els.btnOpenQrModal = document.getElementById('btnOpenQrModal');
+    els.syncCodePopover = document.getElementById('syncCodePopover');
     els.syncStatusBadge = document.getElementById('syncStatusBadge');
+    els.qrSyncModal = document.getElementById('qrSyncModal');
+    els.btnCloseQrModal = document.getElementById('btnCloseQrModal');
+    els.qrSyncImg = document.getElementById('qrSyncImg');
+    els.qrSyncUrlText = document.getElementById('qrSyncUrlText');
+    els.btnCopyQrUrl = document.getElementById('btnCopyQrUrl');
     els.viewCaregiver = document.getElementById('viewCaregiver');
     els.viewDietitian = document.getElementById('viewDietitian');
     els.viewFamily = document.getElementById('viewFamily');
@@ -2546,15 +2553,19 @@ window.JabadayApp = (() => {
   }
 
   function connectRealtimeSync() {
-    const code = (state.syncCode || 'JABA-888').trim().toUpperCase() || 'JABA-888';
+    const urlCode = new URLSearchParams(window.location.search).get('code');
+    const code = (urlCode || state.syncCode || 'JABA-888').trim().toUpperCase() || 'JABA-888';
     state.syncCode = code;
+    if (urlCode) {
+      Data.saveState(state);
+    }
     els.syncCodeInput.value = code;
 
     Sync?.connect(
       code,
       (payload) => applyRemoteSyncPayload(payload),
       (status, label) => {
-        els.syncStatusBadge.textContent = label;
+        els.syncStatusBadge.textContent = status === 'online' ? '🟢 已自動連線' : label;
       }
     );
   }
@@ -2565,13 +2576,47 @@ window.JabadayApp = (() => {
       state.syncCode = nextCode;
       Data.saveState(state);
       connectRealtimeSync();
-      showToast(`🔗 已切換裝置同步代碼為「${nextCode}」`);
+      els.syncCodePopover.classList.add('hidden');
+      showToast(`🔗 已切換連線頻道為「${nextCode}」`);
     };
+
+    els.syncStatusBadge.addEventListener('click', () => {
+      els.syncCodePopover.classList.toggle('hidden');
+    });
 
     els.btnApplySyncCode.addEventListener('click', applyCode);
     els.btnPushSyncNow.addEventListener('click', () => {
       Sync?.publishUpdate(state, `手動推播名單（共 ${state.seniors.length} 位）`);
-      showToast(`🔄 已將目前 ${state.seniors.length} 位長輩名單與紀錄推播至「${state.syncCode}」頻道！`);
+      showToast(`🔄 已將目前 ${state.seniors.length} 位長輩名單與紀錄推播同步！`);
+    });
+
+    const getPairingUrl = () => {
+      const code = state.syncCode || 'JABA-888';
+      return `${window.location.origin}${window.location.pathname}?code=${encodeURIComponent(code)}`;
+    };
+
+    els.btnOpenQrModal.addEventListener('click', () => {
+      const pairUrl = getPairingUrl();
+      els.qrSyncImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(pairUrl)}`;
+      els.qrSyncUrlText.textContent = pairUrl;
+      els.qrSyncModal.classList.remove('hidden');
+    });
+
+    els.btnCloseQrModal.addEventListener('click', () => {
+      els.qrSyncModal.classList.add('hidden');
+    });
+
+    els.qrSyncModal.addEventListener('click', (e) => {
+      if (e.target === els.qrSyncModal) els.qrSyncModal.classList.add('hidden');
+    });
+
+    els.btnCopyQrUrl.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(getPairingUrl());
+        showToast('📋 已複製配對連結！手機打開即自動連線');
+      } catch {
+        showToast('⚠️ 請長按網址複製');
+      }
     });
     els.syncCodeInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') applyCode();

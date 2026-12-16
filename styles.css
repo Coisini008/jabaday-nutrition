@@ -2290,3 +2290,39 @@ input[type='range'].intake-slider {
     font-size: 0.9rem;
   }
 }
+
+
+/* 精簡連線狀態鈕、進階代碼折疊面板與 QR Code 框 */
+.sync-status-btn {
+  border: none;
+  background: transparent;
+  color: #E8F5E9;
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 4px 6px;
+  white-space: nowrap;
+}
+
+.sync-code-popover {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+
+.qr-box {
+  background: #FFFFFF;
+  padding: 14px;
+  border-radius: 14px;
+  border: 2px solid var(--border-soft);
+  box-shadow: var(--shadow-sm);
+}
+
+.qr-box img {
+  display: block;
+  border-radius: 6px;
+}

@@ -10,7 +10,7 @@
     href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=20261216i" />
+  <link rel="stylesheet" href="styles.css?v=20261216j" />
 </head>
 <body>
   <!-- 頂部：角色切換導覽列（三端共用同一份 State / LocalStorage） -->
@@ -39,9 +39,18 @@
         </button>
       </nav>
 
-      <!-- 跨裝置即時同步代碼列 -->
-      <div class="sync-code-bar" aria-label="跨裝置即時同步設定">
-        <span class="sync-label">🔗 裝置同步代碼：</span>
+      <!-- 精簡雲端連線狀態與掃碼連線列 -->
+      <div class="sync-code-bar" aria-label="跨裝置即時同步">
+        <button type="button" id="syncStatusBadge" class="sync-status-btn" title="點擊可檢視或修改連線代碼">
+          🔄 連線中...
+        </button>
+        <button type="button" id="btnPushSyncNow" class="btn-sync-apply" title="立即將本機名單與紀錄推播給其他裝置">🔄 同步</button>
+        <button type="button" id="btnOpenQrModal" class="btn-sync-apply">📱 掃碼連線</button>
+      </div>
+
+      <!-- 隱藏式進階代碼微調面板（點擊連線狀態才展開） -->
+      <div id="syncCodePopover" class="sync-code-popover hidden">
+        <span class="sync-label">進階連線代碼：</span>
         <input
           type="text"
           id="syncCodeInput"
@@ -51,8 +60,6 @@
           aria-label="裝置同步代碼"
         />
         <button type="button" id="btnApplySyncCode" class="btn-sync-apply">套用</button>
-        <button type="button" id="btnPushSyncNow" class="btn-sync-apply" title="立即將本機名單與紀錄推播給其他裝置">🔄 同步</button>
-        <span id="syncStatusBadge" class="sync-status-badge">🔄 連線中...</span>
       </div>
     </div>
   </header>
@@ -669,11 +676,33 @@
     </div>
   </div>
 
+  <!-- 掃碼連線 QR Code 視窗 (Modal) -->
+  <div id="qrSyncModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="modal-dialog" style="max-width: 420px;">
+      <div class="modal-header">
+        <h2 id="qrModalTitle">📱 手機掃碼即時連線</h2>
+        <button type="button" id="btnCloseQrModal" class="modal-close-btn" aria-label="關閉視窗">✕</button>
+      </div>
+      <div class="modal-body" style="align-items:center; text-align:center;">
+        <p style="margin:0; font-weight:700; color:var(--green-deep);">
+          手機掃描此 QR Code 即自動配對同步，免輸入任何代碼！
+        </p>
+        <div class="qr-box">
+          <img id="qrSyncImg" src="" alt="裝置配對 QR Code" width="220" height="220" />
+        </div>
+        <div id="qrSyncUrlText" style="font-size:0.8rem; color:var(--text-light); word-break:break-all; background:var(--bg-mint-soft); padding:8px 10px; border-radius:8px; width:100%;"></div>
+        <button type="button" id="btnCopyQrUrl" class="btn btn-secondary" style="width:100%;">
+          📋 複製配對連結
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- SheetJS CDN（支援 .xlsx 匯入） -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-  <script src="data.js?v=20261216i"></script>
-  <script src="utils.js?v=20261216i"></script>
-  <script src="sync.js?v=20261216i"></script>
-  <script src="app.js?v=20261216i"></script>
+  <script src="data.js?v=20261216j"></script>
+  <script src="utils.js?v=20261216j"></script>
+  <script src="sync.js?v=20261216j"></script>
+  <script src="app.js?v=20261216j"></script>
 </body>
 </html>
