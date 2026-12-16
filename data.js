@@ -656,6 +656,15 @@ window.JabadayData = (() => {
   }
 
   function resetState() {
+    let preservedKey = '';
+    let preservedSyncCode = 'JABA-888';
+    try {
+      const prev = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      if (prev.geminiApiKey) preservedKey = prev.geminiApiKey;
+      if (prev.syncCode) preservedSyncCode = prev.syncCode;
+    } catch {
+      // ignore
+    }
     const activeWeekday = getDefaultWeekday();
     const weeklyMenus = createDefaultWeeklyMenus('4-grid');
     const weeklyVegMenus = createDefaultWeeklyVegMenus('4-grid');
@@ -664,8 +673,8 @@ window.JabadayData = (() => {
       activeCaregiverTab: 'home',
       activeMenuTrack: 'regular',
       dietitianName: '王雅婷 營養師',
-      geminiApiKey: '',
-      syncCode: 'JABA-888',
+      geminiApiKey: preservedKey,
+      syncCode: preservedSyncCode,
       activeWeekday,
       weeklyMenus,
       weeklyVegMenus,
