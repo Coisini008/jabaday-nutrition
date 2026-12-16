@@ -55,7 +55,6 @@ window.JabadayApp = (() => {
 
   function cacheDom() {
     els.rolePills = document.querySelectorAll('.role-pill');
-    els.btnResetDemo = document.getElementById('btnResetDemo');
     els.syncCodeInput = document.getElementById('syncCodeInput');
     els.btnApplySyncCode = document.getElementById('btnApplySyncCode');
     els.btnPushSyncNow = document.getElementById('btnPushSyncNow');
@@ -80,7 +79,6 @@ window.JabadayApp = (() => {
     els.todayDateDisplay = document.getElementById('todayDateDisplay');
     els.attendanceFileInput = document.getElementById('attendanceFileInput');
     els.btnImportExcel = document.getElementById('btnImportExcel');
-    els.btnLoadSampleList = document.getElementById('btnLoadSampleList');
     els.btnOpenCartScanner = document.getElementById('btnOpenCartScanner');
 
     els.statPresent = document.getElementById('statPresent');
@@ -129,7 +127,6 @@ window.JabadayApp = (() => {
     els.customPlateNameInput = document.getElementById('customPlateNameInput');
     els.customPlatePhotoInput = document.getElementById('customPlatePhotoInput');
     els.btnTriggerCustomPhoto = document.getElementById('btnTriggerCustomPhoto');
-    els.btnLoadDemoSixGrid = document.getElementById('btnLoadDemoSixGrid');
     els.customPhotoPreviewWrap = document.getElementById('customPhotoPreviewWrap');
     els.customPhotoScanOverlay = document.getElementById('customPhotoScanOverlay');
     els.customPhotoPreviewImg = document.getElementById('customPhotoPreviewImg');
@@ -144,7 +141,6 @@ window.JabadayApp = (() => {
     els.btnCloseCateringPanel = document.getElementById('btnCloseCateringPanel');
     els.cateringMenuPhotoInput = document.getElementById('cateringMenuPhotoInput');
     els.btnTriggerCateringPhoto = document.getElementById('btnTriggerCateringPhoto');
-    els.btnLoadDemoCateringMenu = document.getElementById('btnLoadDemoCateringMenu');
     els.cateringPhotoPreviewWrap = document.getElementById('cateringPhotoPreviewWrap');
     els.cateringPhotoScanOverlay = document.getElementById('cateringPhotoScanOverlay');
     els.cateringPhotoPreviewImg = document.getElementById('cateringPhotoPreviewImg');
@@ -177,7 +173,6 @@ window.JabadayApp = (() => {
     els.modalMenuGrid = document.getElementById('modalMenuGrid');
     els.platePhotoInput = document.getElementById('platePhotoInput');
     els.btnTriggerPhoto = document.getElementById('btnTriggerPhoto');
-    els.btnUseSamplePhoto = document.getElementById('btnUseSamplePhoto');
     els.modalMismatchAlert = document.getElementById('modalMismatchAlert');
     els.photoPreviewWrap = document.getElementById('photoPreviewWrap');
     els.photoScanOverlay = document.getElementById('photoScanOverlay');
@@ -1398,43 +1393,10 @@ window.JabadayApp = (() => {
     }
   }
 
-  function handleLoadSampleList() {
-    let added = 0;
-    Data.SAMPLE_IMPORT_SENIORS.forEach((sample) => {
-      const existing = state.seniors.find((s) => s.id === sample.id || s.name === sample.name);
-      if (!existing) {
-        state.seniors.push(JSON.parse(JSON.stringify(sample)));
-        added++;
-      } else {
-        existing.presentToday = true;
-      }
-    });
-    Data.saveState(state);
-    Sync?.publishUpdate(state, `載入範例名單（共 ${state.seniors.length} 位）`);
-    renderDashboard();
-    showToast(
-      added > 0
-        ? `⚡ 已載入今日範例出席名單（新增 ${added} 位待紀錄長輩）`
-        : '⚡ 今日範例出席名單已全部載入！'
-    );
-  }
-
   // ==================== 事件綁定 ====================
   function bindEvents() {
     els.rolePills.forEach((pill) => {
       pill.addEventListener('click', () => switchRole(pill.dataset.role));
-    });
-
-    els.btnResetDemo.addEventListener('click', () => {
-      state = Data.resetState();
-      currentFilter = 'all';
-      searchQuery = '';
-      els.seniorSearchInput.value = '';
-      els.filterTabs.forEach((t) => t.classList.toggle('active', t.dataset.filter === 'all'));
-      switchRole('caregiver');
-      switchCaregiverTab('home');
-      renderDashboard();
-      showToast('↺ 已重設為初始示範資料');
     });
 
     els.navItems.forEach((item) => {
@@ -1443,7 +1405,6 @@ window.JabadayApp = (() => {
 
     els.btnImportExcel.addEventListener('click', () => els.attendanceFileInput.click());
     els.attendanceFileInput.addEventListener('change', handleFileImport);
-    els.btnLoadSampleList.addEventListener('click', handleLoadSampleList);
 
     els.filterTabs.forEach((tab) => {
       tab.addEventListener('click', () => {
@@ -1572,18 +1533,6 @@ window.JabadayApp = (() => {
         }
       };
       reader.readAsDataURL(file);
-    });
-
-    els.btnUseSamplePhoto.addEventListener('click', () => {
-      const senior = state.seniors.find((s) => s.id === modalContext.seniorId);
-      if (!senior) return;
-      modalContext.photoDataUrl = Utils.createSamplePlateDataUrl(senior, modalContext.effectiveMenu || state.dailyMenu);
-      modalContext.isDemoPhoto = true;
-      els.photoPreviewImg.src = modalContext.photoDataUrl;
-      els.photoPreviewWrap.classList.remove('hidden');
-      els.modalMismatchAlert.classList.add('hidden');
-      els.btnSaveRecord.disabled = false;
-      showToast('🖼️ 已載入示範托盤俯拍照（L 型名牌＋主餐盤＋附餐）');
     });
 
     els.modalMismatchAlert.addEventListener('click', (e) => {
@@ -1823,14 +1772,6 @@ window.JabadayApp = (() => {
       reader.readAsDataURL(file);
     });
 
-    els.btnLoadDemoSixGrid.addEventListener('click', () => {
-      customPlateCtx.photoDataUrl = Utils.createSampleSixGridPlateDataUrl();
-      customPlateCtx.isDemoPhoto = true;
-      els.customPhotoPreviewImg.src = customPlateCtx.photoDataUrl;
-      els.customPhotoPreviewWrap.classList.remove('hidden');
-      showToast('🖼️ 已載入示範六格餐盤照');
-    });
-
     els.btnParseCustomPlate.addEventListener('click', async () => {
       if (!customPlateCtx.photoDataUrl) {
         customPlateCtx.photoDataUrl = Utils.createSampleSixGridPlateDataUrl();
@@ -1943,13 +1884,6 @@ window.JabadayApp = (() => {
         showToast('📷 已載入團膳菜單圖檔，可點擊「AI 解析菜名並自動估算營養素」');
       };
       reader.readAsDataURL(file);
-    });
-
-    els.btnLoadDemoCateringMenu.addEventListener('click', () => {
-      cateringMenuCtx.photoDataUrl = Utils.createSampleCateringMenuImageDataUrl();
-      els.cateringPhotoPreviewImg.src = cateringMenuCtx.photoDataUrl;
-      els.cateringPhotoPreviewWrap.classList.remove('hidden');
-      showToast('🖼️ 已載入示範團膳週菜單圖');
     });
 
     els.btnParseCateringMenu.addEventListener('click', async () => {

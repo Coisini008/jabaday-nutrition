@@ -10,7 +10,7 @@
     href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=20261216k" />
+  <link rel="stylesheet" href="styles.css?v=20261216l" />
 </head>
 <body>
   <!-- 頂部：角色切換導覽列（三端共用同一份 State / LocalStorage） -->
@@ -33,9 +33,6 @@
         </button>
         <button type="button" class="role-pill" data-role="family">
           📒 家屬聯絡簿預覽端
-        </button>
-        <button type="button" id="btnResetDemo" class="btn-reset-demo" title="重設為初始示範資料">
-          ↺ 重設範例
         </button>
       </nav>
 
@@ -97,9 +94,6 @@
               />
               <button type="button" id="btnImportExcel" class="btn btn-outline">
                 📥 匯入 Excel 出席名單
-              </button>
-              <button type="button" id="btnLoadSampleList" class="btn btn-secondary">
-                ⚡ 一鍵載入今日範例名單
               </button>
             </div>
           </div>
@@ -283,9 +277,6 @@
               <button type="button" id="btnTriggerCustomPhoto" class="btn btn-outline btn-sm">
                 📷 選擇餐盤照片
               </button>
-              <button type="button" id="btnLoadDemoSixGrid" class="btn btn-secondary btn-sm">
-                🖼️ 載入示範六格餐盤照
-              </button>
             </div>
             <div id="customPhotoPreviewWrap" class="photo-preview-wrap hidden">
               <div id="customPhotoScanOverlay" class="scan-overlay hidden">
@@ -342,9 +333,6 @@
             <div class="upload-btn-row">
               <button type="button" id="btnTriggerCateringPhoto" class="btn btn-outline btn-sm">
                 📷 選擇團膳菜單圖檔
-              </button>
-              <button type="button" id="btnLoadDemoCateringMenu" class="btn btn-secondary btn-sm">
-                🖼️ 載入示範團膳週菜單圖
               </button>
             </div>
             <div id="cateringPhotoPreviewWrap" class="photo-preview-wrap hidden">
@@ -498,9 +486,6 @@
             <div class="upload-btn-row">
               <button type="button" id="btnTriggerPhoto" class="btn btn-primary">
                 📷 拍攝／選擇托盤照片
-              </button>
-              <button type="button" id="btnUseSamplePhoto" class="btn btn-secondary">
-                🖼️ 使用示範托盤照片
               </button>
             </div>
             <div id="photoPreviewWrap" class="photo-preview-wrap hidden">
@@ -702,9 +687,9 @@
 
   <!-- SheetJS CDN（支援 .xlsx 匯入） -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-  <script src="data.js?v=20261216k"></script>
-  <script src="utils.js?v=20261216k"></script>
-  <script src="sync.js?v=20261216k"></script>
-  <script src="app.js?v=20261216k"></script>
+  <script src="data.js?v=20261216l"></script>
+  <script src="utils.js?v=20261216l"></script>
+  <script src="sync.js?v=20261216l"></script>
+  <script src="app.js?v=20261216l"></script>
 </body>
 </html>
