@@ -1454,6 +1454,11 @@ input[type='range'].intake-slider {
 }
 
 /* A4 紙本列印樣式 */
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
 @media print {
   body {
     background: #FFFFFF !important;

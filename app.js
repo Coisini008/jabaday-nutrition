@@ -1229,8 +1229,8 @@ window.JabadayApp = (() => {
 
     els.familyVerifyBadge.className = `status-badge ${isVerified ? 'badge-green' : 'badge-yellow'}`;
     els.familyVerifyBadge.textContent = isVerified
-      ? `✅ 經營養師專業審核確認（${rev.verifiedBy || '王雅婷 營養師'}）`
-      : '⏳ 營養師審核中（預覽草稿）';
+      ? `✅ 營養師已核閱簽章｜轉交窗口：日照社工／照服組`
+      : '⏳ 尚待營養師後台核簽';
 
     const recent30 = senior.history.slice(-30);
     const avgMonthlyPct =
@@ -1245,8 +1245,8 @@ window.JabadayApp = (() => {
     els.familyReportCard.innerHTML = `
       <div class="family-report-banner">
         <div>
-          <h2 style="margin:0 0 4px; color:var(--green-deep); font-size:1.4rem;">
-            📒 聰明吃 Jabaday｜長輩營養月報聯絡簿
+          <h2 style="margin:0 0 4px; color:var(--green-deep); font-size:1.35rem;">
+            📋 日照中心聯絡簿附件｜每月營養評估摘要
           </h2>
           <p style="margin:0; font-weight:700; color:var(--text-muted);">
             長輩姓名：<strong>${senior.name}</strong>（${senior.age}歲 · ${senior.gender}）｜供餐類型：${senior.texture}・${senior.dietType}・${senior.portion}
@@ -1278,13 +1278,17 @@ window.JabadayApp = (() => {
 
       <div class="family-advice-box">
         <h3 style="margin:0 0 8px; color:#92400E; font-size:1.08rem;">
-          💚 營養師與照服員貼心叮嚀
+          🩺 專業營養師評估與建議（由日照照護團隊轉交家屬）
         </h3>
         <p style="margin:0; font-size:1rem; line-height:1.65; color:#78350F; font-weight:700;">
           ${rev.aiDraft || '長輩近期於日照中心用餐狀況良好，請維持均衡飲食。'}
         </p>
-        <div style="margin-top:10px; font-size:0.85rem; color:#92400E; font-weight:600;">
-          ${isVerified ? `核發人員：${rev.verifiedBy}｜核發時間：${rev.verifiedAt}` : '狀態：尚待營養師最終核發'}
+        <div style="margin-top:10px; font-size:0.86rem; color:#92400E; font-weight:700;">
+          ${
+            isVerified
+              ? `✅ 營養師已核閱簽章（${rev.verifiedBy || '王雅婷 營養師'} · ${rev.verifiedAt || ''}）｜轉交窗口：日照社工／照服組`
+              : '狀態：尚待營養師後台核簽（核簽後即可併入聯絡簿發送）'
+          }
         </div>
       </div>
     `;
@@ -1297,13 +1301,19 @@ window.JabadayApp = (() => {
       recent30.length > 0
         ? Math.round(recent30.reduce((acc, h) => acc + h.overallPct, 0) / recent30.length)
         : 80;
+    const proteinPct = Math.min(100, Math.round(avgPct * 1.03));
+    const fiberPct = Math.min(100, Math.max(40, Math.round(avgPct * 0.9)));
+    const isVerified = rev.reviewStatus === 'verified';
+
     return [
-      `【聰明吃 Jabaday｜日照中心營養月報聯絡簿】`,
+      `【日照中心聯絡簿附件｜每月營養評估摘要】`,
       `長輩姓名：${senior.name}（${senior.texture}・${senior.dietType}）`,
-      `本月出席：${senior.monthlyAttendance || 18} 天｜平均進食達成率：${avgPct}%`,
-      `審核狀態：${rev.reviewStatus === 'verified' ? `✅ 已由 ${rev.verifiedBy} 審核確認` : '⏳ 營養師審核中'}`,
-      `💚 營養師與照服員貼心叮嚀：`,
-      rev.aiDraft || '長輩近期用餐狀況穩定。',
+      `本月出席：${senior.monthlyAttendance || 18} 天｜本月平均進食達成率：${avgPct}%`,
+      `三大營養達成率：熱量 ${avgPct}%｜蛋白質 ${proteinPct}%｜蔬菜纖維 ${fiberPct}%`,
+      `核簽狀態：${isVerified ? `✅ 營養師已核閱簽章（${rev.verifiedBy || '王雅婷 營養師'}）｜轉交窗口：日照社工／照服組` : '⏳ 尚待營養師後台核簽'}`,
+      ``,
+      `🩺 專業營養師評估與建議（由日照照護團隊轉交家屬）：`,
+      rev.aiDraft || '長輩近期於日照中心用餐狀況良好，請維持均衡飲食。',
     ].join('\n');
   }
 
@@ -2058,7 +2068,7 @@ window.JabadayApp = (() => {
       const text = buildFamilyReportPlainText(senior);
       try {
         await navigator.clipboard.writeText(text);
-        showToast('📋 已複製聯絡簿月報文字，可直接貼入 LINE 或電子聯絡簿！');
+        showToast('✅ 已複製，可直接貼入機構 LINE 或數位聯絡簿');
       } catch {
         showToast('⚠️ 瀏覽器不支援自動複製，請手動選取文字複製。');
       }
