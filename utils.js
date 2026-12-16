@@ -219,30 +219,42 @@ window.JabadayUtils = (() => {
   "aiSuggestion": "一句繁體中文白話照護建議（約30-50字）"
 }`;
 
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
-
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [
-              { text: prompt },
-              { inline_data: { mime_type: mimeType, data: base64Data } },
-            ],
+    const callGeminiEndpoint = async (modelName) => {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
+      return fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: mimeType, data: base64Data } },
+              ],
+            },
+          ],
+          generationConfig: {
+            temperature: 0.2,
+            responseMimeType: 'application/json',
           },
-        ],
-        generationConfig: {
-          temperature: 0.2,
-          responseMimeType: 'application/json',
-        },
-      }),
-    });
+        }),
+      });
+    };
+
+    let response = await callGeminiEndpoint('gemini-2.5-flash');
+    if (response.status === 404) {
+      response = await callGeminiEndpoint('gemini-2.0-flash');
+    }
 
     if (!response.ok) {
-      const errBody = await response.text();
-      throw new Error(`Gemini API 錯誤 (${response.status}): ${errBody.slice(0, 120)}`);
+      let errDetail = `HTTP ${response.status}`;
+      try {
+        const errJson = await response.json();
+        errDetail = errJson?.error?.message || errDetail;
+      } catch {
+        // ignore
+      }
+      throw new Error(errDetail);
     }
 
     const data = await response.json();
@@ -1070,28 +1082,42 @@ window.JabadayUtils = (() => {
   "aiSuggestion": "一句繁體中文照護建議"
 }`;
 
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [
-              { text: prompt },
-              { inline_data: { mime_type: base64Match[1], data: base64Match[2] } },
-            ],
+    const callCartEndpoint = async (modelName) => {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
+      return fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: base64Match[1], data: base64Match[2] } },
+              ],
+            },
+          ],
+          generationConfig: {
+            temperature: 0.1,
+            responseMimeType: 'application/json',
           },
-        ],
-        generationConfig: {
-          temperature: 0.1,
-          responseMimeType: 'application/json',
-        },
-      }),
-    });
+        }),
+      });
+    };
+
+    let response = await callCartEndpoint('gemini-2.5-flash');
+    if (response.status === 404) {
+      response = await callCartEndpoint('gemini-2.0-flash');
+    }
 
     if (!response.ok) {
-      throw new Error(`Gemini API 錯誤 (${response.status})`);
+      let errDetail = `HTTP ${response.status}`;
+      try {
+        const errJson = await response.json();
+        errDetail = errJson?.error?.message || errDetail;
+      } catch {
+        // ignore
+      }
+      throw new Error(errDetail);
     }
 
     const data = await response.json();

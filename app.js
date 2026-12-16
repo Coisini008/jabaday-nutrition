@@ -629,7 +629,7 @@ window.JabadayApp = (() => {
     } catch (err) {
       console.warn('Gemini API 呼叫失敗，切換至 Demo 雙保險模式：', err);
       result = await Utils.runSimulatedAI(senior, menu);
-      showToast(`⚠️ API 連線異常，已自動切換 Demo 雙保險模式完成辨識`);
+      showToast(`⚠️ API 連線異常（${err.message}），已切換 Demo 雙保險模式`);
     }
 
     modalContext.compartments = { ...result.compartments };
