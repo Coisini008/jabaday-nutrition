@@ -10,7 +10,7 @@
     href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=20261216g" />
+  <link rel="stylesheet" href="styles.css?v=20261216h" />
 </head>
 <body>
   <!-- 頂部：角色切換導覽列（三端共用同一份 State / LocalStorage） -->
@@ -72,15 +72,15 @@
               <h1>今日午餐供餐與進食紀錄</h1>
               <div class="header-meta">
                 <span id="todayDateDisplay">載入日期中...</span>
-                <span class="caregiver-badge">🔗 回收車設備已自動連線（免登入自動歸檔）</span>
+                <span class="caregiver-badge">🔗 回收車設備已自動連線</span>
               </div>
             </div>
             <div class="header-actions">
               <div class="cart-scanner-entry">
                 <button type="button" id="btnOpenCartScanner" class="btn btn-primary">
-                  📸 回收車自動掃描（免選名冊直接拍）
+                  📸 回收車自動掃描
                 </button>
-                <span class="cart-bind-badge">🔗 回收車終端已綁定（免登入單向傳輸）</span>
+                <span class="cart-bind-badge">🔗 回收車終端已綁定</span>
               </div>
               <input
                 type="file"
@@ -111,7 +111,7 @@
               <span class="stat-value" id="statPending">0</span>
             </div>
             <div class="stat-card stat-alert">
-              <span class="stat-label">需關注（紅框）</span>
+              <span class="stat-label">需關注</span>
               <span class="stat-value" id="statRedAlert">0</span>
             </div>
           </div>
@@ -210,7 +210,7 @@
       <div class="panel-card">
         <details class="all-seniors-baseline-details">
           <summary class="all-seniors-baseline-summary">
-            <span>📋 全院個案供餐基準列表（快速調整供餐份量與質地醫囑）</span>
+            <span>📋 全院個案供餐基準列表</span>
             <span class="tag tag-texture">點擊展開／收合</span>
           </summary>
           <div id="dietitianAllSeniorsBaseline" class="dietitian-baseline-grid"></div>
@@ -220,7 +220,7 @@
       <!-- 分區 2：報告審核與微調核發（Human-in-the-loop） -->
       <div class="panel-card">
         <div class="panel-header">
-          <h2>📝 月度報告審核與微調核發（Human-in-the-loop）</h2>
+          <h2>📝 月度報告審核與微調核發</h2>
           <span class="tag tag-texture">確認核發後即時同步至家屬聯絡簿</span>
         </div>
         <div id="dietitianReviewList"></div>
@@ -234,18 +234,18 @@
             <input type="file" id="menuFileInput" accept=".csv,.xlsx,.xls" class="hidden" />
             <input type="file" id="vegMenuFileInput" accept=".csv,.xlsx,.xls" class="hidden" />
             <button type="button" id="btnImportMenu" class="btn btn-outline btn-sm">
-              📥 匯入葷食菜單 (.xlsx/.csv)
+              📥 匯入葷食菜單
             </button>
             <button type="button" id="btnImportVegMenu" class="btn btn-outline btn-sm" style="border-color:#2E7D32; color:#1B5E20;">
-              🥬 匯入素食專用菜單 (.xlsx/.csv)
+              🥬 匯入素食專用菜單
             </button>
             <button type="button" id="btnOpenCateringMenuAi" class="btn btn-secondary btn-sm">
-              📷 上傳團膳菜單圖檔（AI 解析菜名）
+              📷 上傳團膳菜單圖檔
             </button>
           </div>
         </div>
 
-        <h3 style="margin:0 0 10px; color:var(--green-deep); font-size:1.05rem;">1. 選擇機構餐具格式（切換後全系統同步）</h3>
+        <h3 style="margin:0 0 10px; color:var(--green-deep); font-size:1.05rem;">1. 選擇機構餐具格式</h3>
         <div id="plateFormatOptions" class="plate-format-options"></div>
 
         <!-- 自訂餐具 AI 建檔面板 -->
@@ -256,7 +256,7 @@
           </div>
 
           <label style="font-size:0.9rem; font-weight:700; color:var(--green-deep);">
-            (a) 機構餐具名稱
+            機構餐具名稱
             <input
               type="text"
               id="customPlateNameInput"
@@ -268,7 +268,7 @@
           </label>
 
           <div class="upload-zone" style="background:#FFFFFF;">
-            <p class="upload-guide-text" style="font-size:0.95rem;">(b) 上傳自家空盤或標準餐盤照片（支援 JPG / PNG）</p>
+            <p class="upload-guide-text" style="font-size:0.95rem;">上傳自家空盤或標準餐盤照片</p>
             <input type="file" id="customPlatePhotoInput" accept="image/png,image/jpeg,image/*" class="hidden" />
             <div class="upload-btn-row">
               <button type="button" id="btnTriggerCustomPhoto" class="btn btn-outline btn-sm">
@@ -295,7 +295,7 @@
 
           <div id="customSlotsResultWrap" class="hidden">
             <div style="font-weight:800; color:var(--green-deep); margin-bottom:8px;">
-              解析結果（可微調各格名稱）：
+              解析結果：
             </div>
             <div id="customSlotsGrid" class="custom-slots-grid"></div>
             <div style="margin-top:12px; display:flex; justify-content:flex-end;">
@@ -324,11 +324,11 @@
         <!-- 團膳菜單圖檔 AI 解析上傳面板 -->
         <div id="cateringMenuAiPanel" class="custom-plate-panel hidden" style="margin-bottom:14px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <strong style="color:var(--green-deep); font-size:1.02rem;">📷 團膳菜單快速建檔（AI 解析菜名與營養估算）</strong>
+            <strong style="color:var(--green-deep); font-size:1.02rem;">📷 團膳菜單快速建檔</strong>
             <button type="button" id="btnCloseCateringPanel" class="btn btn-outline btn-sm">收合面板</button>
           </div>
           <div class="upload-zone" style="background:#FFFFFF;">
-            <p class="upload-guide-text" style="font-size:0.92rem;">上傳團膳業者提供的菜單圖檔或紙本翻拍照（JPG / PNG）</p>
+            <p class="upload-guide-text" style="font-size:0.92rem;">上傳團膳業者提供的菜單圖檔或紙本翻拍照</p>
             <input type="file" id="cateringMenuPhotoInput" accept="image/png,image/jpeg,image/*" class="hidden" />
             <div class="upload-btn-row">
               <button type="button" id="btnTriggerCateringPhoto" class="btn btn-outline btn-sm">
@@ -354,14 +354,14 @@
         </div>
 
         <div id="cateringAiBadge" class="ai-tfda-badge hidden">
-          ✨ 已由 AI 依食藥署標準份量自動估算營養素（待營養師確認）
+          ✨ 已由 AI 自動估算營養素
         </div>
 
         <div id="dietitianMenuEditor" class="menu-edit-grid"></div>
 
         <div style="margin-top: 16px; display:flex; justify-content:flex-end;">
           <button type="button" id="btnSaveMenuSettings" class="btn btn-primary">
-            💾 儲存菜單與餐具設定（同步全系統）
+            💾 儲存菜單與餐具設定
           </button>
         </div>
       </div>
@@ -377,7 +377,7 @@
 
         <div style="margin-top:14px;">
           <label for="cateringVendorNotes" style="display:block; font-weight:800; color:var(--green-deep); margin-bottom:6px;">
-            📝 營養師給團膳廠商之烹調建議（可直接編輯）：
+            📝 營養師給團膳廠商之烹調建議：
           </label>
           <textarea id="cateringVendorNotes" class="review-textarea">1. 質地處理：軟質餐與細碎餐請延長蒸煮時間，葉菜類切 1 公分以下細段，避免長輩咀嚼困難。
 2. 蒸煮比例優化：主食軟飯水分請依 1:1.3 蒸煮，魚肉類務必去刺並保留濕潤醬汁。
@@ -411,7 +411,7 @@
 
       <div class="family-export-actions no-print">
         <button type="button" id="btnCopyFamilyReport" class="btn btn-secondary">
-          📋 一鍵複製報告文字（貼入電子聯絡簿）
+          📋 一鍵複製報告文字
         </button>
         <button type="button" id="btnPrintFamilyReport" class="btn btn-primary">
           🖨️ 列印／匯出紙本聯絡簿附件
@@ -458,7 +458,7 @@
           <!-- 今日供餐份量即時切換（照服員現場調整） -->
           <div id="modalPortionSwitcher" class="modal-portion-bar">
             <div style="font-size:0.88rem; font-weight:800; color:var(--green-deep); margin-bottom:6px;">
-              🍚 今日供餐份量即時切換（即時重算熱量與基準）：
+              🍚 今日供餐份量即時切換：
             </div>
             <div id="modalPortionPills" class="portion-pills-row">
               <button type="button" class="portion-pill-btn" data-modal-portion="大份">大份 (1.2x)</button>
@@ -466,7 +466,7 @@
               <button type="button" class="portion-pill-btn" data-modal-portion="半份">半份 (0.5x)</button>
             </div>
             <div id="modalPortionReasonWrap" class="portion-reason-wrap hidden">
-              <span style="font-size:0.84rem; font-weight:800; color:#92400E;">⚠️ 調降為半份原因（自動通知營養師覆核）：</span>
+              <span style="font-size:0.84rem; font-weight:800; color:#92400E;">⚠️ 調降為半份原因：</span>
               <select id="modalPortionReasonSelect" class="diet-adjust-select" style="margin-top:4px;">
                 <option value="近期退化／咀嚼變慢">近期退化／咀嚼變慢</option>
                 <option value="今日食慾較差">今日食慾較差</option>
@@ -515,10 +515,10 @@
 
           <!-- 摺疊式 AI 助手 API 設定（選填） -->
           <details class="ai-settings-details">
-            <summary>⚙️ AI 助手 API 設定（選填｜預設使用 gemini-3.8-flash）</summary>
+            <summary>⚙️ AI 助手 API 設定</summary>
             <div class="ai-settings-body">
               <label for="geminiApiKeyInput" style="font-size:0.86rem; font-weight:700; color:var(--text-muted);">
-                Google Gemini API Key（未填寫或使用示範照片時，將自動啟用 Demo 智慧模擬辨識）：
+                Google Gemini API Key：
               </label>
               <input
                 type="password"
@@ -579,7 +579,7 @@
   <div id="cartScanModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cartModalTitle">
     <div class="modal-dialog">
       <div class="modal-header" style="flex-wrap:wrap; gap:10px;">
-        <h2 id="cartModalTitle">📸 回收車自動辨識歸檔（免選名冊）</h2>
+        <h2 id="cartModalTitle">📸 回收車自動辨識歸檔</h2>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <div id="cartFeedbackToggle" class="feedback-mode-pills">
             <button type="button" class="feedback-pill active" data-feedback-mode="audio">🔊 提示音模式</button>
@@ -597,7 +597,7 @@
             <input type="file" id="cartPhotoInput" accept="image/*" capture="environment" class="hidden" />
             <div class="upload-btn-row">
               <button type="button" id="btnTriggerCartPhoto" class="btn btn-primary">
-                📷 拍攝餐盤（喚起後置鏡頭）
+                📷 拍攝餐盤
               </button>
               <button type="button" id="btnRunCartAI" class="btn btn-secondary hidden">
                 ✨ 重新辨識此照片
@@ -613,10 +613,10 @@
           </div>
 
           <details class="ai-settings-details">
-            <summary>⚙️ AI 視覺辨識設定（填入 Gemini API Key 以啟用真實鏡頭辨識）</summary>
+            <summary>⚙️ AI 視覺辨識設定</summary>
             <div class="ai-settings-body">
               <label for="cartGeminiApiKeyInput" style="font-size:0.86rem; font-weight:700; color:var(--text-muted);">
-                Google Gemini API Key（將與系統設定同步）：
+                Google Gemini API Key：
               </label>
               <input
                 type="password"
@@ -671,9 +671,9 @@
 
   <!-- SheetJS CDN（支援 .xlsx 匯入） -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-  <script src="data.js?v=20261216g"></script>
-  <script src="utils.js?v=20261216g"></script>
-  <script src="sync.js?v=20261216g"></script>
-  <script src="app.js?v=20261216g"></script>
+  <script src="data.js?v=20261216h"></script>
+  <script src="utils.js?v=20261216h"></script>
+  <script src="sync.js?v=20261216h"></script>
+  <script src="app.js?v=20261216h"></script>
 </body>
 </html>

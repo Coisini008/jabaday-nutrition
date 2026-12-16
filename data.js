@@ -59,7 +59,7 @@ window.JabadayData = (() => {
   const PLATE_FORMATS = {
     '4-grid': {
       id: '4-grid',
-      name: '四格標準餐盤（預設）',
+      name: '四格標準餐盤',
       description: '主食、主菜、副菜 1、副菜 2',
       compartments: [
         {

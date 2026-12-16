@@ -914,7 +914,7 @@ window.JabadayApp = (() => {
               ${
                 isRev
                   ? `<span class="status-badge badge-green" style="margin-bottom:0;">✅ 營養師已覆核確認（${log.reviewedAt}）</span>`
-                  : `<button type="button" class="btn btn-primary btn-sm" data-action="review-portion-log" data-log-id="${log.id}">✅ 營養師已覆核確認（並納入月報評估）</button>`
+                  : `<button type="button" class="btn btn-primary btn-sm" data-action="review-portion-log" data-log-id="${log.id}">✅ 營養師已覆核確認</button>`
               }
             </div>
           `;
@@ -960,7 +960,7 @@ window.JabadayApp = (() => {
 
               <div>
                 <div style="font-size:0.9rem; font-weight:800; color:var(--green-deep); margin-bottom:6px;">
-                  ⚡ 營養師照護與質地調整指令（點擊即時寫入建議）：
+                  ⚡ 營養師照護與質地調整指令：
                 </div>
                 <div class="quick-orders-row">
                   ${Data.DIETITIAN_QUICK_ACTIONS.map(
@@ -1065,7 +1065,7 @@ window.JabadayApp = (() => {
     const isCustomActive = state.dailyMenu.plateFormat === 'custom';
     const customCardTitle = isCustomActive
       ? `✓ ${state.dailyMenu.customFormatName || '自訂機構餐盤'}（${state.dailyMenu.compartments.length}格）`
-      : '➕ 自訂機構餐盤（上傳照片解析）';
+      : '➕ 自訂機構餐盤';
     const customCard = `
       <button type="button" class="plate-format-card custom-card ${isCustomActive ? 'active' : ''}" data-plate-format="custom">
         <strong style="display:block; color:var(--green-deep); font-size:1rem; margin-bottom:4px;">
