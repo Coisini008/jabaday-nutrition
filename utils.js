@@ -281,8 +281,11 @@ window.JabadayUtils = (() => {
     };
 
     let response = await callGeminiEndpoint('gemini-3.8-flash');
-    if (response.status === 404) {
+    if ([404, 429, 500, 503].includes(response.status)) {
       response = await callGeminiEndpoint('gemini-2.5-flash');
+    }
+    if ([404, 429, 500, 503].includes(response.status)) {
+      response = await callGeminiEndpoint('gemini-2.5-flash-lite');
     }
 
     if (!response.ok) {
@@ -1145,8 +1148,11 @@ window.JabadayUtils = (() => {
     };
 
     let response = await callCartEndpoint('gemini-3.8-flash');
-    if (response.status === 404) {
+    if ([404, 429, 500, 503].includes(response.status)) {
       response = await callCartEndpoint('gemini-2.5-flash');
+    }
+    if ([404, 429, 500, 503].includes(response.status)) {
+      response = await callCartEndpoint('gemini-2.5-flash-lite');
     }
 
     if (!response.ok) {
