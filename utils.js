@@ -241,9 +241,9 @@ window.JabadayUtils = (() => {
       });
     };
 
-    let response = await callGeminiEndpoint('gemini-2.5-flash');
+    let response = await callGeminiEndpoint('gemini-3.8-flash');
     if (response.status === 404) {
-      response = await callGeminiEndpoint('gemini-2.0-flash');
+      response = await callGeminiEndpoint('gemini-2.5-flash');
     }
 
     if (!response.ok) {
@@ -808,7 +808,7 @@ window.JabadayUtils = (() => {
 請嚴格只回傳 JSON 陣列字串（不要加 markdown 圍欄），例如：
 ["主食格", "主菜格", "副菜1", "副菜2", "副菜3", "甜湯/點心格"]`;
 
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
     const response = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1104,9 +1104,9 @@ window.JabadayUtils = (() => {
       });
     };
 
-    let response = await callCartEndpoint('gemini-2.5-flash');
+    let response = await callCartEndpoint('gemini-3.8-flash');
     if (response.status === 404) {
-      response = await callCartEndpoint('gemini-2.0-flash');
+      response = await callCartEndpoint('gemini-2.5-flash');
     }
 
     if (!response.ok) {
