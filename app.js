@@ -51,22 +51,41 @@ window.JabadayApp = (() => {
     aiSuggestion: '',
   };
 
+  const ROLE_LABELS = {
+    caregiver: '照服員端',
+    dietitian: '營養師端',
+    family: '聯絡簿附件',
+  };
+
+  const SVG_ICONS = {
+    camera: '<svg viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>',
+    list: '<svg viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>',
+    alert: '<svg viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
+    shield: '<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>',
+    chart: '<svg viewBox="0 0 24 24"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>',
+    utensils: '<svg viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>',
+    fileCheck: '<svg viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>',
+    book: '<svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+    trend: '<svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>',
+    sunMoon: '<svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+  };
+
   const ROLE_SUBVIEWS = {
     caregiver: [
-      { id: 'caregiver-cart', label: '📸 回收車自動掃描歸檔', elId: 'subviewCaregiverCart' },
-      { id: 'caregiver-list', label: '📋 今日長輩供餐與微調清單', elId: 'subviewCaregiverList' },
-      { id: 'caregiver-alerts', label: '⚠️ 異常與半份異動補救', elId: 'subviewCaregiverAlerts' },
+      { id: 'caregiver-cart', label: '掃描歸檔', icon: SVG_ICONS.camera, elId: 'subviewCaregiverCart' },
+      { id: 'caregiver-list', label: '今日清單', icon: SVG_ICONS.list, elId: 'subviewCaregiverList' },
+      { id: 'caregiver-alerts', label: '異常補救', icon: SVG_ICONS.alert, elId: 'subviewCaregiverAlerts' },
     ],
     dietitian: [
-      { id: 'dietitian-alerts', label: '🚨 紅燈異常與異動覆核區', elId: 'subviewDietitianAlerts' },
-      { id: 'dietitian-trends', label: '📊 全院營養達成率與趨勢總覽', elId: 'subviewDietitianTrends' },
-      { id: 'dietitian-vendor', label: '🍱 團膳廠商統計對接單', elId: 'subviewDietitianVendor' },
-      { id: 'dietitian-review', label: '✍️ 聯絡簿月報審核簽發', elId: 'subviewDietitianReview' },
+      { id: 'dietitian-alerts', label: '異常覆核', icon: SVG_ICONS.shield, elId: 'subviewDietitianAlerts' },
+      { id: 'dietitian-trends', label: '營養總覽', icon: SVG_ICONS.chart, elId: 'subviewDietitianTrends' },
+      { id: 'dietitian-vendor', label: '團膳統計', icon: SVG_ICONS.utensils, elId: 'subviewDietitianVendor' },
+      { id: 'dietitian-review', label: '月報審核', icon: SVG_ICONS.fileCheck, elId: 'subviewDietitianReview' },
     ],
     family: [
-      { id: 'family-summary', label: '📒 每月營養評估摘要', elId: 'subviewFamilySummary' },
-      { id: 'family-trends', label: '📈 近 14 日進食趨勢變化', elId: 'subviewFamilyTrends' },
-      { id: 'family-lunch', label: '🍽️ 今日午餐實拍與晚餐互補建議', elId: 'subviewFamilyLunch' },
+      { id: 'family-summary', label: '月報摘要', icon: SVG_ICONS.book, elId: 'subviewFamilySummary' },
+      { id: 'family-trends', label: '進食趨勢', icon: SVG_ICONS.trend, elId: 'subviewFamilyTrends' },
+      { id: 'family-lunch', label: '晚餐建議', icon: SVG_ICONS.sunMoon, elId: 'subviewFamilyLunch' },
     ],
   };
 
@@ -99,6 +118,9 @@ window.JabadayApp = (() => {
     els.appSidebar = document.getElementById('appSidebar');
     els.sidebarBackdrop = document.getElementById('sidebarBackdrop');
     els.sidebarNavList = document.getElementById('sidebarNavList');
+    els.sidebarRoleBadge = document.getElementById('sidebarRoleBadge');
+    els.btnDemoRoleSwitch = document.getElementById('btnDemoRoleSwitch');
+    els.demoRolePopover = document.getElementById('demoRolePopover');
     els.btnOpenSidebar = document.getElementById('btnOpenSidebar');
     els.mobileTopbarTitle = document.getElementById('mobileTopbarTitle');
     els.btnMobileQr = document.getElementById('btnMobileQr');
@@ -285,6 +307,7 @@ window.JabadayApp = (() => {
         const active = item.id === currentSub ? 'active' : '';
         return `
           <button type="button" class="sidebar-nav-item ${active}" data-subview="${item.id}">
+            ${item.icon || ''}
             <span>${item.label}</span>
           </button>
         `;
@@ -330,6 +353,13 @@ window.JabadayApp = (() => {
     els.rolePills.forEach((pill) => {
       pill.classList.toggle('active', pill.dataset.role === role);
     });
+    if (els.sidebarRoleBadge) {
+      els.sidebarRoleBadge.textContent = ROLE_LABELS[role] || '照服員端';
+    }
+    if (els.demoRolePopover) {
+      els.demoRolePopover.classList.add('hidden');
+      els.btnDemoRoleSwitch?.setAttribute('aria-expanded', 'false');
+    }
 
     els.viewCaregiver.classList.toggle('hidden', role !== 'caregiver');
     els.viewDietitian.classList.toggle('hidden', role !== 'dietitian');
@@ -1641,6 +1671,24 @@ window.JabadayApp = (() => {
   function bindEvents() {
     els.rolePills.forEach((pill) => {
       pill.addEventListener('click', () => switchRole(pill.dataset.role));
+    });
+
+    // 底部 Demo 視角切換 Popover
+    els.btnDemoRoleSwitch.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isHidden = els.demoRolePopover.classList.toggle('hidden');
+      els.btnDemoRoleSwitch.setAttribute('aria-expanded', String(!isHidden));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (
+        !els.demoRolePopover.classList.contains('hidden') &&
+        !els.demoRolePopover.contains(e.target) &&
+        e.target !== els.btnDemoRoleSwitch
+      ) {
+        els.demoRolePopover.classList.add('hidden');
+        els.btnDemoRoleSwitch.setAttribute('aria-expanded', 'false');
+      }
     });
 
     // 左側側邊欄與手機漢堡選單事件

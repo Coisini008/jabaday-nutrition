@@ -10,46 +10,36 @@
     href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=20261217a" />
+  <link rel="stylesheet" href="styles.css?v=20261217b" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- 左側側邊欄導覽（電腦固定、手機收合為抽屜） -->
+    <!-- 左側淺色現代感側邊欄導覽（電腦固定、手機收合為抽屜） -->
     <aside id="appSidebar" class="app-sidebar no-print" aria-label="主功能側邊欄">
       <div class="sidebar-top">
         <div class="brand-logo">
-          <div class="brand-icon" aria-hidden="true">🍱</div>
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+          </div>
           <div>
             <span class="brand-title">聰明吃 Jabaday</span>
-            <span class="brand-sub">智慧營養守護系統</span>
+            <span id="sidebarRoleBadge" class="brand-sub">照服員端</span>
           </div>
         </div>
 
-        <nav class="sidebar-role-switcher" aria-label="系統角色切換">
-          <button type="button" class="role-pill active" data-role="caregiver">
-            👩‍⚕️ 照服員端
-          </button>
-          <button type="button" class="role-pill" data-role="dietitian">
-            🥗 營養師端
-          </button>
-          <button type="button" class="role-pill" data-role="family">
-            📒 家屬端／聯絡簿附件
-          </button>
-        </nav>
-
-        <div class="sidebar-section-label">功能選單</div>
+        <div class="sidebar-section-label">功能導覽</div>
         <nav id="sidebarNavList" class="sidebar-nav-list" aria-label="當前角色功能導覽"></nav>
       </div>
 
-      <!-- 側邊欄底部：連線狀態與掃碼連線 -->
+      <!-- 側邊欄底部：連線狀態 ＋ Demo 視角切換膠囊 -->
       <div class="sidebar-footer">
         <div class="sync-code-bar" aria-label="跨裝置即時同步">
           <button type="button" id="syncStatusBadge" class="sync-status-btn" title="點擊可檢視或修改連線代碼">
             🔄 連線中...
           </button>
           <div style="display:flex; gap:4px;">
-            <button type="button" id="btnPushSyncNow" class="btn-sync-apply" title="立即推播同步">🔄 同步</button>
-            <button type="button" id="btnOpenQrModal" class="btn-sync-apply">📱 掃碼</button>
+            <button type="button" id="btnPushSyncNow" class="btn-sync-apply" title="立即推播同步">同步</button>
+            <button type="button" id="btnOpenQrModal" class="btn-sync-apply">掃碼</button>
           </div>
         </div>
 
@@ -65,6 +55,27 @@
           />
           <button type="button" id="btnApplySyncCode" class="btn-sync-apply">套用</button>
         </div>
+
+        <!-- Demo 視角切換 Popover（點擊展開） -->
+        <div id="demoRolePopover" class="demo-role-popover hidden" role="menu" aria-label="Demo 視角切換">
+          <button type="button" class="demo-role-option role-pill active" data-role="caregiver">
+            照服員端
+          </button>
+          <button type="button" class="demo-role-option role-pill" data-role="dietitian">
+            營養師端（正式版需獨立帳密）
+          </button>
+          <button type="button" class="demo-role-option role-pill" data-role="family">
+            機構聯絡簿附件
+          </button>
+          <p class="demo-role-footnote">
+            僅供競賽展示免帳密切換；正式版營養師採獨立帳密登入，回收車採免登入單向寫入。
+          </p>
+        </div>
+
+        <button type="button" id="btnDemoRoleSwitch" class="btn-demo-role-pill" aria-expanded="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+          <span>Demo 視角切換</span>
+        </button>
       </div>
     </aside>
 
@@ -711,9 +722,9 @@
 
   <!-- SheetJS CDN（支援 .xlsx 匯入） -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-  <script src="data.js?v=20261217a"></script>
-  <script src="utils.js?v=20261217a"></script>
-  <script src="sync.js?v=20261217a"></script>
-  <script src="app.js?v=20261217a"></script>
+  <script src="data.js?v=20261217b"></script>
+  <script src="utils.js?v=20261217b"></script>
+  <script src="sync.js?v=20261217b"></script>
+  <script src="app.js?v=20261217b"></script>
 </body>
 </html>

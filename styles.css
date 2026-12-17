@@ -2554,3 +2554,208 @@ input[type='range'].intake-slider {
     padding: 0 !important;
   }
 }
+
+
+/* =========================================================
+   方案 B：淺色現代感側邊欄（Modern Light Sidebar）覆寫樣式
+   ========================================================= */
+.app-sidebar {
+  width: 232px;
+  background: #FFFFFF;
+  color: #1E293B;
+  border-right: 1px solid #E2E8F0;
+  box-shadow: none;
+  padding: 18px 14px;
+}
+
+.app-sidebar .brand-logo {
+  padding: 4px 6px 12px;
+  border-bottom: 1px solid #F1F5F9;
+}
+
+.app-sidebar .brand-icon {
+  background: #E8F5E9;
+  color: #1B5E20;
+  border: 1px solid #C8E6C9;
+}
+
+.app-sidebar .brand-title {
+  color: #0F172A;
+  font-size: 1.08rem;
+}
+
+.app-sidebar .brand-sub {
+  color: #64748B;
+  font-size: 0.78rem;
+  font-weight: 700;
+  opacity: 1;
+  margin-top: 2px;
+}
+
+.app-sidebar .sidebar-section-label {
+  color: #94A3B8;
+  padding: 6px 10px 2px;
+  font-size: 0.74rem;
+}
+
+.app-sidebar .sidebar-nav-item {
+  border-left: none;
+  border-radius: 10px;
+  padding: 11px 14px;
+  color: #475569;
+  font-weight: 600;
+  font-size: 0.94rem;
+  gap: 11px;
+}
+
+.app-sidebar .sidebar-nav-item svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.app-sidebar .sidebar-nav-item:hover {
+  background: #F1F5F9;
+  color: #0F172A;
+}
+
+.app-sidebar .sidebar-nav-item.active {
+  background: #E8F5E9;
+  color: #1B5E20;
+  font-weight: 800;
+  box-shadow: none;
+}
+
+.app-sidebar .sidebar-footer {
+  border-top: 1px solid #E2E8F0;
+  padding-top: 12px;
+  position: relative;
+}
+
+.app-sidebar .sync-code-bar {
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  padding: 6px 8px;
+}
+
+.app-sidebar .sync-status-btn {
+  color: #1E293B;
+  font-size: 0.8rem;
+}
+
+.app-sidebar .btn-sync-apply {
+  background: #E8F5E9;
+  color: #1B5E20;
+  border: 1px solid #C8E6C9;
+}
+
+.app-sidebar .btn-sync-apply:hover {
+  background: #D6EEDB;
+}
+
+.app-sidebar .sync-code-popover {
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  color: #1E293B;
+}
+
+.app-sidebar .sync-label {
+  color: #475569;
+}
+
+.app-sidebar .sync-code-input {
+  border-color: #CBD5E1;
+}
+
+/* 底部低調膠囊：Demo 視角切換 */
+.btn-demo-role-pill {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid #CBD5E1;
+  background: #F8FAFC;
+  color: #475569;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-demo-role-pill:hover {
+  background: #F1F5F9;
+  color: #0F172A;
+  border-color: #94A3B8;
+}
+
+.demo-role-popover {
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: 12px;
+  padding: 8px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.demo-role-option {
+  width: 100%;
+  text-align: left;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: #334155;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.demo-role-option:hover {
+  background: #F1F5F9;
+}
+
+.demo-role-option.active {
+  background: #E8F5E9;
+  color: #1B5E20;
+}
+
+.demo-role-footnote {
+  margin: 4px 4px 2px;
+  padding-top: 6px;
+  border-top: 1px solid #F1F5F9;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: #64748B;
+}
+
+/* 手機版頂部列也同步改為清爽淺色現代風格 */
+@media (max-width: 899px) {
+  .mobile-topbar {
+    background: #FFFFFF;
+    color: #0F172A;
+    border-bottom: 1px solid #E2E8F0;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+  }
+
+  .btn-hamburger {
+    background: #F8FAFC;
+    border-color: #CBD5E1;
+    color: #1E293B;
+  }
+
+  .mobile-topbar .btn-sync-apply {
+    background: #E8F5E9;
+    color: #1B5E20;
+    border: 1px solid #C8E6C9;
+  }
+}
