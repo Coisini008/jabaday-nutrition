@@ -51,6 +51,31 @@ window.JabadayApp = (() => {
     aiSuggestion: '',
   };
 
+  const ROLE_SUBVIEWS = {
+    caregiver: [
+      { id: 'caregiver-cart', label: '📸 回收車自動掃描歸檔', elId: 'subviewCaregiverCart' },
+      { id: 'caregiver-list', label: '📋 今日長輩供餐與微調清單', elId: 'subviewCaregiverList' },
+      { id: 'caregiver-alerts', label: '⚠️ 異常與半份異動補救', elId: 'subviewCaregiverAlerts' },
+    ],
+    dietitian: [
+      { id: 'dietitian-alerts', label: '🚨 紅燈異常與異動覆核區', elId: 'subviewDietitianAlerts' },
+      { id: 'dietitian-trends', label: '📊 全院營養達成率與趨勢總覽', elId: 'subviewDietitianTrends' },
+      { id: 'dietitian-vendor', label: '🍱 團膳廠商統計對接單', elId: 'subviewDietitianVendor' },
+      { id: 'dietitian-review', label: '✍️ 聯絡簿月報審核簽發', elId: 'subviewDietitianReview' },
+    ],
+    family: [
+      { id: 'family-summary', label: '📒 每月營養評估摘要', elId: 'subviewFamilySummary' },
+      { id: 'family-trends', label: '📈 近 14 日進食趨勢變化', elId: 'subviewFamilyTrends' },
+      { id: 'family-lunch', label: '🍽️ 今日午餐實拍與晚餐互補建議', elId: 'subviewFamilyLunch' },
+    ],
+  };
+
+  let activeSubviews = {
+    caregiver: 'caregiver-cart',
+    dietitian: 'dietitian-alerts',
+    family: 'family-summary',
+  };
+
   const els = {};
 
   function cacheDom() {
@@ -69,12 +94,28 @@ window.JabadayApp = (() => {
     els.viewCaregiver = document.getElementById('viewCaregiver');
     els.viewDietitian = document.getElementById('viewDietitian');
     els.viewFamily = document.getElementById('viewFamily');
-    els.caregiverBottomNav = document.getElementById('caregiverBottomNav');
+
+    // Sidebar & Mobile Drawer
+    els.appSidebar = document.getElementById('appSidebar');
+    els.sidebarBackdrop = document.getElementById('sidebarBackdrop');
+    els.sidebarNavList = document.getElementById('sidebarNavList');
+    els.btnOpenSidebar = document.getElementById('btnOpenSidebar');
+    els.mobileTopbarTitle = document.getElementById('mobileTopbarTitle');
+    els.btnMobileQr = document.getElementById('btnMobileQr');
+
+    // Subviews
+    els.cartViewProgressText = document.getElementById('cartViewProgressText');
+    els.cartViewProgressFill = document.getElementById('cartViewProgressFill');
+    els.cartRecentList = document.getElementById('cartRecentList');
+    els.caregiverAlertsList = document.getElementById('caregiverAlertsList');
+    els.dietitianOverviewStats = document.getElementById('dietitianOverviewStats');
+    els.dietitianOverviewTrendWrap = document.getElementById('dietitianOverviewTrendWrap');
+    els.familyDedicatedTrendsCard = document.getElementById('familyDedicatedTrendsCard');
+    els.familyTodayLunchCard = document.getElementById('familyTodayLunchCard');
 
     els.tabHome = document.getElementById('tabHome');
     els.tabTrends = document.getElementById('tabTrends');
     els.tabMenu = document.getElementById('tabMenu');
-    els.navItems = document.querySelectorAll('.bottom-nav .nav-item');
 
     els.todayDateDisplay = document.getElementById('todayDateDisplay');
     els.attendanceFileInput = document.getElementById('attendanceFileInput');
@@ -227,7 +268,61 @@ window.JabadayApp = (() => {
     setTimeout(() => toast.remove(), 3400);
   }
 
-  // ==================== 角色與分頁切換 ====================
+  // ==================== 角色、側邊欄與單一視圖切換 ====================
+  function closeMobileSidebar() {
+    els.appSidebar.classList.remove('open');
+    els.sidebarBackdrop.classList.add('hidden');
+  }
+
+  function renderSidebarMenu() {
+    const role = state.activeRole || 'caregiver';
+    const items = ROLE_SUBVIEWS[role] || ROLE_SUBVIEWS.caregiver;
+    const currentSub = activeSubviews[role] || items[0].id;
+    activeSubviews[role] = currentSub;
+
+    els.sidebarNavList.innerHTML = items
+      .map((item) => {
+        const active = item.id === currentSub ? 'active' : '';
+        return `
+          <button type="button" class="sidebar-nav-item ${active}" data-subview="${item.id}">
+            <span>${item.label}</span>
+          </button>
+        `;
+      })
+      .join('');
+
+    const activeItem = items.find((i) => i.id === currentSub) || items[0];
+    if (els.mobileTopbarTitle && activeItem) {
+      els.mobileTopbarTitle.textContent = activeItem.label;
+    }
+  }
+
+  function switchSubview(subviewId) {
+    const role = state.activeRole || 'caregiver';
+    const items = ROLE_SUBVIEWS[role] || ROLE_SUBVIEWS.caregiver;
+    const target = items.find((i) => i.id === subviewId) || items[0];
+    activeSubviews[role] = target.id;
+
+    items.forEach((item) => {
+      const el = document.getElementById(item.elId);
+      if (el) el.classList.toggle('hidden', item.id !== target.id);
+    });
+
+    renderSidebarMenu();
+    closeMobileSidebar();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+
+    if (target.id === 'caregiver-cart') renderCartSubview();
+    if (target.id === 'caregiver-list') renderDashboard();
+    if (target.id === 'caregiver-alerts') {
+      renderCaregiverAlertsList();
+      renderTrendsTab();
+      renderDailyMenuTab();
+    }
+    if (target.id === 'dietitian-trends') renderDietitianOverview();
+    if (target.id === 'family-trends' || target.id === 'family-lunch') renderFamilyView();
+  }
+
   function switchRole(role) {
     state.activeRole = role;
     Data.saveState(state);
@@ -237,35 +332,122 @@ window.JabadayApp = (() => {
     });
 
     els.viewCaregiver.classList.toggle('hidden', role !== 'caregiver');
-    els.caregiverBottomNav.classList.toggle('hidden', role !== 'caregiver');
     els.viewDietitian.classList.toggle('hidden', role !== 'dietitian');
     els.viewFamily.classList.toggle('hidden', role !== 'family');
 
     if (role === 'caregiver') {
       renderDashboard();
-      if (state.activeCaregiverTab === 'trends') renderTrendsTab();
-      if (state.activeCaregiverTab === 'menu') renderDailyMenuTab();
+      renderCartSubview();
+      renderCaregiverAlertsList();
+      renderTrendsTab();
+      renderDailyMenuTab();
     } else if (role === 'dietitian') {
       renderDietitianView();
+      renderDietitianOverview();
     } else if (role === 'family') {
       renderFamilyView();
     }
+
+    switchSubview(activeSubviews[role]);
   }
 
   function switchCaregiverTab(tab) {
-    state.activeCaregiverTab = tab;
-    Data.saveState(state);
+    if (tab === 'home') switchSubview('caregiver-list');
+    else if (tab === 'trends' || tab === 'menu') switchSubview('caregiver-alerts');
+  }
 
-    els.navItems.forEach((item) => {
-      item.classList.toggle('active', item.dataset.tab === tab);
-    });
+  function renderCartSubview() {
+    const stats = getDashboardStats();
+    els.cartViewProgressText.textContent = `${stats.completionPct}%（${stats.recordedCount} / ${stats.presentCount} 位）`;
+    els.cartViewProgressFill.style.width = `${stats.completionPct}%`;
 
-    els.tabHome.classList.toggle('hidden', tab !== 'home');
-    els.tabTrends.classList.toggle('hidden', tab !== 'trends');
-    els.tabMenu.classList.toggle('hidden', tab !== 'menu');
+    const recorded = state.seniors.filter((s) => s.presentToday && s.status !== 'unrecorded');
+    if (recorded.length === 0) {
+      els.cartRecentList.innerHTML = `<div class="empty-state" style="grid-column:1 / -1;">今日尚無已歸檔紀錄，請點擊上方【📸 回收車自動掃描】開始作業。</div>`;
+      return;
+    }
 
-    if (tab === 'trends') renderTrendsTab();
-    else if (tab === 'menu') renderDailyMenuTab();
+    els.cartRecentList.innerHTML = recorded
+      .slice(0, 6)
+      .map((s) => {
+        const meta = Utils.getStatusMeta(s.status);
+        return `
+          <article class="senior-card ${s.status === 'red' ? 'card-red' : ''}">
+            <div class="senior-card-main">
+              <div class="avatar-circle ${meta.ringClass}" style="background:${s.avatarBg}; color:${s.avatarText};">${s.name.slice(0, 1)}</div>
+              <div class="senior-info">
+                <div class="senior-name-row">
+                  <h2 class="senior-name">${s.name}</h2>
+                  <span class="senior-age">${s.texture} · ${s.portion}</span>
+                </div>
+                <div class="status-badge ${meta.badgeClass}">● ${meta.label}｜${s.statusSummary}</div>
+              </div>
+            </div>
+            <div class="senior-card-footer">
+              <span class="record-time-hint">已於 ${s.todayRecord?.recordedAt || '--:--'} 歸檔</span>
+              <button type="button" class="btn btn-secondary btn-sm" data-action="open-record" data-senior-id="${s.id}">✏️ 微調</button>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+  }
+
+  function renderCaregiverAlertsList() {
+    const alerts = state.seniors.filter(
+      (s) => s.presentToday && (s.status === 'red' || s.status === 'unrecorded' || String(s.portion).includes('半份'))
+    );
+    if (alerts.length === 0) {
+      els.caregiverAlertsList.innerHTML = `<div class="empty-state" style="grid-column:1 / -1;">🎉 目前無紅燈異常、待補拍或半份異動個案！</div>`;
+      return;
+    }
+    els.caregiverAlertsList.innerHTML = alerts
+      .map((s) => {
+        const meta = Utils.getStatusMeta(s.status);
+        return `
+          <article class="senior-card ${s.status === 'red' ? 'card-red' : ''}">
+            <div class="senior-card-main">
+              <div class="avatar-circle ${meta.ringClass}" style="background:${s.avatarBg}; color:${s.avatarText};">${s.name.slice(0, 1)}</div>
+              <div class="senior-info">
+                <div class="senior-name-row">
+                  <h2 class="senior-name">${s.name}</h2>
+                  <span class="tag tag-portion">供餐：${s.portion}</span>
+                </div>
+                <div class="status-badge ${meta.badgeClass}">● ${meta.label}｜${s.statusSummary}</div>
+              </div>
+            </div>
+            <div class="senior-card-footer">
+              <span class="record-time-hint">${s.medicalNotes || ''}</span>
+              <button type="button" class="btn btn-primary btn-sm" data-action="open-record" data-senior-id="${s.id}">📸 補拍／調整</button>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+  }
+
+  function renderDietitianOverview() {
+    const stats = getDashboardStats();
+    const recorded = state.seniors.filter((s) => s.presentToday && s.todayRecord);
+    const avgPct =
+      recorded.length > 0
+        ? Math.round(recorded.reduce((acc, s) => acc + (s.todayRecord.overallPct || 0), 0) / recorded.length)
+        : 0;
+
+    els.dietitianOverviewStats.innerHTML = `
+      <div class="stat-card"><span class="stat-label">今日出席人數</span><span class="stat-value">${stats.presentCount}</span></div>
+      <div class="stat-card"><span class="stat-label">已完成紀錄</span><span class="stat-value">${stats.recordedCount}</span></div>
+      <div class="stat-card"><span class="stat-label">全院平均進食率</span><span class="stat-value">${avgPct}%</span></div>
+      <div class="stat-card stat-alert"><span class="stat-label">紅燈需關注</span><span class="stat-value">${stats.redCount}</span></div>
+    `;
+
+    const firstSenior = state.seniors[0];
+    if (firstSenior) {
+      els.dietitianOverviewTrendWrap.innerHTML = `
+        <h3 style="margin:0 0 8px; color:var(--green-deep);">📈 個案近 14 日進食趨勢範例（${firstSenior.name}）</h3>
+        <div class="chart-container">${Utils.renderTrendSvgString(firstSenior.history.slice(-14), 220)}</div>
+      `;
+    }
   }
 
   // ==================== 照服員端首頁 ====================
@@ -1292,6 +1474,58 @@ window.JabadayApp = (() => {
         </div>
       </div>
     `;
+
+    // 分頁 B：近 14 日進食趨勢變化獨立視圖
+    if (els.familyDedicatedTrendsCard) {
+      els.familyDedicatedTrendsCard.innerHTML = `
+        <h2 style="margin:0 0 12px; color:var(--green-deep);">📈 ${senior.name} — 近 14 日進食趨勢與營養達成率</h2>
+        <div class="family-bars-grid">
+          <div class="family-bar-card">
+            <div class="progress-header"><span>🔥 熱量攝取達成率</span><span>${avgMonthlyPct}%</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width:${avgMonthlyPct}%"></div></div>
+          </div>
+          <div class="family-bar-card">
+            <div class="progress-header"><span>🥩 蛋白質補充達成率</span><span>${proteinPct}%</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width:${proteinPct}%"></div></div>
+          </div>
+          <div class="family-bar-card">
+            <div class="progress-header"><span>🥬 蔬菜膳食纖維達成率</span><span>${fiberPct}%</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width:${fiberPct}%"></div></div>
+          </div>
+        </div>
+        <div class="chart-container">${chartSvg}</div>
+      `;
+    }
+
+    // 分頁 C：今日午餐實拍與晚餐互補建議獨立視圖
+    if (els.familyTodayLunchCard) {
+      const rec = senior.todayRecord;
+      const meta = Utils.getStatusMeta(senior.status);
+      const photoHtml = rec?.photoDataUrl
+        ? `<div class="photo-preview-wrap" style="margin-bottom:14px;"><img src="${rec.photoDataUrl}" alt="${senior.name} 今日午餐餐盤" /></div>`
+        : `<div class="empty-state" style="padding:18px; background:var(--bg-page); border-radius:12px; margin-bottom:14px;">今日午餐照片於機構端歸檔中</div>`;
+
+      els.familyTodayLunchCard.innerHTML = `
+        <div class="panel-header">
+          <h2>🍽️ ${senior.name} — 今日午餐實拍與晚餐互補建議</h2>
+          <span class="status-badge ${meta.badgeClass}">● ${meta.label}</span>
+        </div>
+        ${photoHtml}
+        <div class="ai-summary-banner">
+          <div class="ai-metrics">
+            <span>今日進食：<strong>${rec ? `${rec.overallPct}%` : '尚未紀錄'}</strong></span>
+            <span>攝取熱量：<strong>${rec ? `${rec.consumedKcal} kcal` : '--'}</strong></span>
+            <span>蛋白質：<strong>${rec ? `${rec.consumedProtein}g` : '--'}</strong></span>
+          </div>
+        </div>
+        <div class="family-advice-box">
+          <h3 style="margin:0 0 8px; color:#92400E;">🌙 居家晚餐互補建議</h3>
+          <p style="margin:0; font-weight:700; color:#78350F; line-height:1.6;">
+            ${rec?.aiSuggestion || rev.aiDraft || '今日整體攝取狀況穩定，晚餐維持均衡飲食即可。'}
+          </p>
+        </div>
+      `;
+    }
   }
 
   function buildFamilyReportPlainText(senior) {
@@ -1409,8 +1643,28 @@ window.JabadayApp = (() => {
       pill.addEventListener('click', () => switchRole(pill.dataset.role));
     });
 
-    els.navItems.forEach((item) => {
-      item.addEventListener('click', () => switchCaregiverTab(item.dataset.tab));
+    // 左側側邊欄與手機漢堡選單事件
+    els.sidebarNavList.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-subview]');
+      if (btn) switchSubview(btn.dataset.subview);
+    });
+
+    els.btnOpenSidebar.addEventListener('click', () => {
+      els.appSidebar.classList.add('open');
+      els.sidebarBackdrop.classList.remove('hidden');
+    });
+
+    els.sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+    els.btnMobileQr.addEventListener('click', () => els.btnOpenQrModal.click());
+
+    els.cartRecentList.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action="open-record"]');
+      if (btn) openRecordModal(btn.dataset.seniorId);
+    });
+
+    els.caregiverAlertsList.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action="open-record"]');
+      if (btn) openRecordModal(btn.dataset.seniorId);
     });
 
     els.btnImportExcel.addEventListener('click', () => els.attendanceFileInput.click());
@@ -2415,11 +2669,14 @@ window.JabadayApp = (() => {
 
   function refreshAllActiveViews() {
     renderDashboard();
+    renderCartSubview();
+    renderCaregiverAlertsList();
     if (state.activeRole === 'caregiver') {
-      if (state.activeCaregiverTab === 'trends') renderTrendsTab();
-      if (state.activeCaregiverTab === 'menu') renderDailyMenuTab();
+      renderTrendsTab();
+      renderDailyMenuTab();
     } else if (state.activeRole === 'dietitian') {
       renderDietitianView();
+      renderDietitianOverview();
     } else if (state.activeRole === 'family') {
       renderFamilyView();
     }
@@ -2589,7 +2846,6 @@ window.JabadayApp = (() => {
     bindSyncEvents();
     renderDashboard();
     switchRole(state.activeRole || 'caregiver');
-    switchCaregiverTab(state.activeCaregiverTab || 'home');
     connectRealtimeSync();
   }
 
